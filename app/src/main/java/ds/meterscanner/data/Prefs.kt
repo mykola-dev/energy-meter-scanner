@@ -37,9 +37,15 @@ class Prefs(ctx: Context, private val remoteConfig: FirebaseRemoteConfig) : Pref
 
     var alarms by pref<Set<String>>(setOf())
 
+    // fetch may fail (no network, legacy Remote Config backend gone) - never crash, keep cached values
     suspend fun fetchRemote(): Boolean = run(CommonPool) {
-        Tasks.await(remoteConfig.fetch())
-        remoteConfig.activateFetched()
+        try {
+            Tasks.await(remoteConfig.fetch())
+            remoteConfig.activateFetched()
+        } catch (e: Exception) {
+            timber.log.Timber.w(e, "remote config fetch failed")
+            false
+        }
     }
 
     suspend fun apiKey(): String = fetchRemoteKey("anyline_api_key")

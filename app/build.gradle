@@ -8,12 +8,12 @@ apply plugin: 'kotlin-kapt'
 
 android {
     compileSdkVersion 27
-    buildToolsVersion "27.0.3"
+    buildToolsVersion "29.0.2"
 
     defaultConfig {
         applicationId "ds.meterscanner"
         minSdkVersion 19
-        targetSdkVersion 22
+        targetSdkVersion 24   // 24 = minimum installable on Android 15+
         versionCode 2
         versionName "1.5 build" + new SimpleDateFormat("MMdd").format(new Date())
         multiDexEnabled true
@@ -68,9 +68,9 @@ androidExtensions {
 
 dependencies {
     def supportVersion = '27.0.2'
-    def firebaseVersion = '11.8.0'
     def retrofitVersion = '2.3.0'
-    def acVersion = '1.1.0'
+    def firebaseVersion = '11.8.0'
+    def acVersion = '1.1.1'
     def kodeinVersion = '4.1.0'
 
     // supportlib stuff
@@ -82,7 +82,6 @@ dependencies {
     implementation "com.android.support:gridlayout-v7:$supportVersion"
     implementation "com.android.support:preference-v7:$supportVersion"
     implementation "com.android.support:preference-v14:$supportVersion"
-    implementation "com.takisoft.fix:preference-v7:26.1.0.3"                                        // https://github.com/Gericop/Android-Support-Preference-V7-Fix
     implementation "com.android.support:multidex:1.0.2"
 
     implementation "com.google.firebase:firebase-auth:$firebaseVersion"
@@ -113,7 +112,8 @@ dependencies {
     implementation "com.github.lecho:hellocharts-library:1.5.8@aar"                                 // https://github.com/lecho/hellocharts-android
 
     // etc
-    implementation "io.anyline:anylinesdk:3.11.0@aar"                                               // https://www.anyline.io/download/
+    implementation(name: "anylinesdk-3.11.0", ext: "aar")                                         // local copy, repo is gone
+    implementation "com.google.android.gms:play-services-vision:$firebaseVersion"                   // anyline barcode dep                                               // https://www.anyline.io/download/
     //implementation "org.greenrobot:eventbus:3.0.0"                                                // https://github.com/greenrobot/EventBus
     //kapt "org.greenrobot:eventbus-annotation-processor:3.0.1"                                     // see kapt params
     implementation "com.jakewharton.timber:timber:4.5.1"                                            // https://github.com/JakeWharton/timber
@@ -128,8 +128,8 @@ dependencies {
     implementation "ru.gildor.coroutines:kotlin-coroutines-retrofit:0.8.2"                          // https://github.com/gildor/kotlin-coroutines-retrofit
     debugImplementation "com.facebook.stetho:stetho:1.5.0"                                          // https://github.com/facebook/stetho
     debugImplementation "com.facebook.stetho:stetho-okhttp3:1.5.0"
-    provided "com.facebook.stetho:stetho:1.5.0"
-    provided "com.facebook.stetho:stetho-okhttp3:1.5.0"
+    compileOnly "com.facebook.stetho:stetho:1.5.0"
+    compileOnly "com.facebook.stetho:stetho-okhttp3:1.5.0"
     debugImplementation "io.palaima.debugdrawer:debugdrawer:0.7.0"
     releaseImplementation "io.palaima.debugdrawer:debugdrawer-no-op:0.7.0"
     implementation "io.palaima.debugdrawer:debugdrawer-actions:0.7.0"

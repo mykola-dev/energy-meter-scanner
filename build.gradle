@@ -1,12 +1,11 @@
 buildscript {
-    ext.kotlin_version = '1.2.21'
-    ext.coroutines_version = '0.22.2'
-    ext.gradle_plugin_version = '3.0.1'
+    ext.kotlin_version = '1.2.30'
+    ext.coroutines_version = '0.22.3'
+    ext.gradle_plugin_version = '3.1.1'
 
     repositories {
         jcenter()
         google()
-        maven { url 'https://dl.bintray.com/kotlin/kotlin-eap' }
         maven { url "https://jitpack.io" }
     }
     dependencies {
@@ -23,9 +22,8 @@ allprojects {
     repositories {
         jcenter()
         google()
-        maven { url 'https://dl.bintray.com/kotlin/kotlin-eap' }
         maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
-        maven { url 'https://anylinesdk.blob.core.windows.net/maven/'}
+        flatDir { dirs "$rootDir/app/libs" }  // anylinesdk-3.11.0.aar (vanished from Anyline's repo), see app/libs
         maven { url "https://jitpack.io" }
     }
 }

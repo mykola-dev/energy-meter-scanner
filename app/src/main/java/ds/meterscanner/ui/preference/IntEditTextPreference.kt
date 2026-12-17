@@ -3,7 +3,7 @@ package ds.meterscanner.ui.preference
 import android.content.Context
 import android.util.AttributeSet
 
-import com.takisoft.fix.support.v7.preference.EditTextPreference
+import android.support.v7.preference.EditTextPreference
 
 class IntEditTextPreference @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : EditTextPreference(context, attrs) {
 

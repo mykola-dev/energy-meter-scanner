@@ -11,7 +11,7 @@ import com.github.salomonbrys.kodein.KodeinInjected
 import com.github.salomonbrys.kodein.KodeinInjector
 import com.github.salomonbrys.kodein.android.appKodein
 import com.github.salomonbrys.kodein.instance
-import com.takisoft.fix.support.v7.preference.PreferenceFragmentCompat
+import android.support.v7.preference.PreferenceFragmentCompat
 import ds.bindingtools.startActivity
 import ds.meterscanner.R
 import ds.meterscanner.data.Prefs
@@ -56,7 +56,7 @@ class SettingsActivity : BindableActivity<SettingsViewModel>(), SettingsView {
         private val correctionThreshold: EditTextPreference by PreferenceDelegate()
         private val shotTimeout: EditTextPreference by PreferenceDelegate()
 
-        override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
+        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             inject(appKodein())
             preferenceManager.sharedPreferencesName = "main_prefs"
             addPreferencesFromResource(R.xml.prefs)

@@ -6,6 +6,10 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.Menu
+import android.Manifest
+import android.content.pm.PackageManager
+import android.support.v4.app.ActivityCompat
+import android.support.v4.content.ContextCompat
 import ds.bindingtools.arg
 import ds.bindingtools.startActivity
 import ds.bindingtools.startActivityForResult
@@ -29,6 +33,9 @@ class MainActivity : BindableActivity<MainViewModel>(), MainView {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // targetSdk >= 23: camera needs a runtime grant
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), 1)
         DebugDrawerController(this)
         L.v("current job id=$jobId")
     }
