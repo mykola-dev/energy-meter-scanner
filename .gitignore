@@ -7,3 +7,11 @@ build
 google-services.json
 gen
 captures
+
+# ML experiments: service account key and downloaded data never go to git
+ml/secrets/
+ml/data/
+*-sa.json
+ml/.venv/
+ml/runs/
+__pycache__/
