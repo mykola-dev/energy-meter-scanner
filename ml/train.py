@@ -25,7 +25,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from PIL import Image, ImageDraw, ImageFilter
-from torchvision.transforms import v2 as T
 
 ML = Path(__file__).resolve().parent
 DATA = ML / "data"
@@ -83,8 +82,10 @@ def to_tensor(img):
 
 class Augment:
     """Random distortions so the model learns digits, not these exact 373 photos."""
-    affine = T.RandomAffine(degrees=3, translate=(0.02, 0.05), scale=(0.93, 1.07), shear=(-6, 6, -2, 2), fill=128)
-    jitter = T.ColorJitter(brightness=0.45, contrast=0.45)
+    def __init__(self):
+        from torchvision.transforms import v2 as T   # training only; export runs without torchvision
+        self.affine = T.RandomAffine(degrees=3, translate=(0.02, 0.05), scale=(0.93, 1.07), shear=(-6, 6, -2, 2), fill=128)
+        self.jitter = T.ColorJitter(brightness=0.45, contrast=0.45)
 
     def __call__(self, img):
         w, h = img.size
