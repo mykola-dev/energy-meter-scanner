@@ -1,20 +1,14 @@
 <resources>
 
     <style name="dashboard_button">
-       <!-- <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">match_parent</item>-->
         <item name="android:background">@drawable/dashboard_button_background</item>
         <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
         <item name="android:scaleType">center</item>
         <item name="android:elevation">4dp</item>
-        <item name="android:theme">@style/Theme.AppCompat</item>
         <item name="android:adjustViewBounds">true</item>
         <item name="layout_columnWeight">1</item>
         <item name="android:layout_margin">8dp</item>
-    </style>
-
-    <style name="ActionMode">
-        <item name="android:theme">@style/Theme.AppCompat</item>
     </style>
 
     <style name="bottom_button" parent="Widget.AppCompat.Button">

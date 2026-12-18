@@ -1,108 +1,115 @@
 package ds.meterscanner.db
 
-import L
 import android.graphics.Bitmap
-import android.text.format.DateFormat
-import android.util.Log
-import com.google.android.gms.tasks.Tasks
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.Query
+import com.google.firebase.database.ValueEventListener
 import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageReference
 import ds.meterscanner.auth.Authenticator
-import ds.meterscanner.coroutines.getChildValue
-import ds.meterscanner.coroutines.getValue
-import ds.meterscanner.coroutines.getValues
 import ds.meterscanner.data.Prefs
 import ds.meterscanner.db.model.Snapshot
-import kotlinx.coroutines.experimental.CommonPool
-import kotlinx.coroutines.experimental.run
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
-
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 class FirebaseDb(
     private val auth: Authenticator,
     private val database: FirebaseDatabase,
     private val storage: FirebaseStorage,
-    val prefs: Prefs
+    private val prefs: Prefs,
 ) {
 
-    companion object {
-        val USERS = "users"
-        val SNAPSHOTS = "snapshots"
-        val LOG = "log"
-        val IMAGES = "images"
-    }
+    private val uid: String get() = checkNotNull(auth.currentUser) { "not logged in" }.uid
 
-    private val storageRef: StorageReference
-        get() = storage.getReference(IMAGES).child(auth.getUser()!!.uid)
-    private val snapshotsReference: DatabaseReference
-        get() = database.getReference(USERS).child(auth.getUser()!!.uid).child(SNAPSHOTS)
+    private val storageRef: StorageReference get() = storage.getReference(IMAGES).child(uid)
+    private val snapshotsRef: DatabaseReference get() = database.getReference(USERS).child(uid).child(SNAPSHOTS)
 
-    suspend fun getAllSnapshots(startDate: Long): List<Snapshot> {
-        return snapshotsReference
-            .orderByChild(Snapshot::timestamp.name)
-            .startAt(startDate.toDouble())
-            .getValues()
-    }
+    /** live list of all snapshots ordered by time */
+    fun snapshots(): Flow<List<Snapshot>> =
+        snapshotsRef.orderByChild(TIMESTAMP).valueFlow()
+            .map { data -> data.children.mapNotNull { it.getValue(Snapshot::class.java) } }
+            .flowOn(Dispatchers.Default)
 
-    suspend fun getSnapshotById(snapshotId: String): Snapshot = snapshotsReference.child(snapshotId).getValue()
+    suspend fun getAllSnapshots(startDate: Long): List<Snapshot> =
+        snapshotsRef.orderByChild(TIMESTAMP).startAt(startDate.toDouble()).single()
+            .children.mapNotNull { it.getValue(Snapshot::class.java) }
 
-    fun getSnapshots(): Query = snapshotsReference.orderByChild(Snapshot::timestamp.name)
+    suspend fun getSnapshotById(id: String): Snapshot =
+        checkNotNull(snapshotsRef.child(id).single().getValue(Snapshot::class.java)) { "snapshot $id not found" }
+
+    suspend fun getLatestSnapshot(): Snapshot? =
+        snapshotsRef.orderByChild(TIMESTAMP).limitToLast(1).single()
+            .children.firstNotNullOfOrNull { it.getValue(Snapshot::class.java) }
 
     fun saveSnapshot(s: Snapshot) {
-        if (s.id == null) {
-            s.boilerTemp = prefs.boilerTemp
-            s.id = snapshotsReference.push().key
-        }
-        snapshotsReference.child(s.id).setValue(s)
+        val id = s.id ?: checkNotNull(snapshotsRef.push().key).also { s.id = it }
+        snapshotsRef.child(id).setValue(s)
     }
 
     fun deleteSnapshots(data: List<Snapshot>) {
-        val childs: MutableMap<String, Any?> = mutableMapOf()
-        for (snapshot in data) {
-            val key = snapshot.id!!
-            L.v("deleting $key")
-            childs.put(key, null)
-            removeImage(snapshot.timestamp.toString())
+        val children = data.mapNotNull { it.id }.associateWith { null }
+        data.forEach { storageRef.child(it.timestamp.toString()).delete() }
+        snapshotsRef.updateChildren(children)
+    }
+
+    fun keepSynced(keep: Boolean) = snapshotsRef.keepSynced(keep)
+
+    /** uploads a JPEG, returns the download url or null on failure */
+    suspend fun uploadImage(bitmap: Bitmap, name: String): String? = try {
+        val bytes = withContext(Dispatchers.Default) {
+            ByteArrayOutputStream().use {
+                bitmap.compress(Bitmap.CompressFormat.JPEG, prefs.jpegQuality, it)
+                it.toByteArray()
+            }
         }
-        snapshotsReference.updateChildren(childs, null)
+        val ref = storageRef.child(name)
+        ref.putBytes(bytes).await()
+        ref.downloadUrl.await().toString()
+    } catch (e: Exception) {
+        timber.log.Timber.w(e, "image upload failed")
+        null
     }
 
-    fun keepSynced(keep: Boolean) {
-        snapshotsReference.keepSynced(keep)
+    companion object {
+        const val USERS = "users"
+        const val SNAPSHOTS = "snapshots"
+        const val IMAGES = "images"
+        const val TIMESTAMP = "timestamp"
     }
+}
 
-    suspend fun uploadImage(bitmap: Bitmap, name: String): String = run(CommonPool) {
-        try {
-            val scaleDown = 2
-            val outStream = ByteArrayOutputStream()
-            val small = Bitmap.createScaledBitmap(bitmap, bitmap.width / scaleDown, bitmap.height / scaleDown, true)
-            small.compress(Bitmap.CompressFormat.JPEG, prefs.jpegQuality, outStream)
-            val task = storageRef.child(name).putBytes(outStream.toByteArray())
-            Tasks.await(task)
-            val url = task.snapshot.downloadUrl!!.toString()
-            L.v("image url: $url")
-            outStream.close()
-            url
-        } catch (e: Exception) {
-            e.printStackTrace()
-            ""
+private fun Query.valueFlow(): Flow<DataSnapshot> = callbackFlow {
+    val listener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            trySend(snapshot)
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            close(error.toException())
         }
     }
+    addValueEventListener(listener)
+    awaitClose { removeEventListener(listener) }
+}
 
-    private fun removeImage(name: String) {
-        storageRef.child(name).delete()
+private suspend fun Query.single(): DataSnapshot = suspendCancellableCoroutine { cont ->
+    val listener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) = cont.resume(snapshot)
+        override fun onCancelled(error: DatabaseError) = cont.resumeWithException(error.toException())
     }
-
-    suspend fun getLatestSnapshot(): Snapshot = snapshotsReference.orderByChild(Snapshot::timestamp.name).limitToLast(1).getChildValue()
-
-    fun log(message: String) {
-        Log.i("DBLOG", message)
-        val date = DateFormat.format("hh:mm:ss dd-MM", System.currentTimeMillis()).toString()
-        database.getReference(USERS).child(auth.getUser()!!.uid).child(LOG).child(date).setValue(message)
-    }
-
-
+    addListenerForSingleValueEvent(listener)
+    cont.invokeOnCancellation { removeEventListener(listener) }
 }

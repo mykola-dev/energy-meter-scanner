@@ -1,69 +1,87 @@
-/*
- * Copyright (c) 2016. Deviant Studio
- */
-
 package ds.meterscanner.data
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.google.android.gms.tasks.Tasks
-import com.google.firebase.remoteconfig.FirebaseRemoteConfig
-import ds.bindingtools.PreferencesAware
-import ds.bindingtools.pref
-import kotlinx.coroutines.experimental.CommonPool
-import kotlinx.coroutines.experimental.run
+import androidx.core.content.edit
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
 
-class Prefs(ctx: Context, private val remoteConfig: FirebaseRemoteConfig) : PreferencesAware {
+/**
+ * Plain SharedPreferences wrapper. File name and keys match the settings screen (res/xml/prefs.xml).
+ * Defaults are persisted on first start so the preference UI shows them.
+ */
+class Prefs(context: Context) {
 
-    override val forcePersistDefaults = true
-    override val sharedPreferences: SharedPreferences = ctx.getSharedPreferences("main_prefs", Context.MODE_PRIVATE)
+    val sharedPreferences: SharedPreferences = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
 
-    var city by pref("Kharkiv")
-    var currentTemperature by pref(0.0f)
-    var scanTries by pref(1)
-    var jpegQuality by pref(50)
-    var correctionThreshold by pref(100)
-    var shotTimeout by pref(30000)
-    var saveImages by pref(true)
-    var saveTemperature by pref(true)
-    var fixFirstFive by pref(false)
-    var autostart by pref(false)
-    var boilerTemp by pref(0)
+    var city by StringPref("city", "Kharkiv")
+    var currentTemperature by FloatPref("currentTemperature", 0f)
+    var jpegQuality by IntPref("jpegQuality", 50)
+    var correctionThreshold by IntPref("correctionThreshold", 100)
+    var saveImages by BoolPref("saveImages", true)
+    var saveTemperature by BoolPref("saveTemperature", true)
+    var boilerTemp by IntPref("boilerTemp", 0)
 
-    var viewportX by pref(-1)
-    var viewportY by pref(-1)
-    var viewportWidth by pref(-1)
-    var viewportHeight by pref(-1)
+    /** how many consecutive equal frames are needed to accept a reading */
+    var scanVotes by IntPref("scanVotes", 3)
 
-    var alarms by pref<Set<String>>(setOf())
+    /** minimal per-digit confidence of the recognizer, percent */
+    var minConfidence by IntPref("minConfidence", 70)
 
-    // fetch may fail (no network, legacy Remote Config backend gone) - never crash, keep cached values
-    suspend fun fetchRemote(): Boolean = run(CommonPool) {
-        try {
-            Tasks.await(remoteConfig.fetch())
-            remoteConfig.activateFetched()
-        } catch (e: Exception) {
-            timber.log.Timber.w(e, "remote config fetch failed")
-            false
+    init {
+        persistDefaults()
+    }
+
+    private fun persistDefaults() {
+        sharedPreferences.edit {
+            for ((key, value) in defaults) if (!sharedPreferences.contains(key)) when (value) {
+                is String -> putString(key, value)
+                is Int -> putInt(key, value)
+                is Float -> putFloat(key, value)
+                is Boolean -> putBoolean(key, value)
+            }
         }
     }
 
-    suspend fun apiKey(): String = fetchRemoteKey("anyline_api_key")
-
-    private suspend fun fetchRemoteKey(key: String): String {
-        var value = remoteConfig.getString(key)
-        return if (!value.isEmpty()) {
-            value
-        } else {
-            fetchRemote()
-            value = remoteConfig.getString(key)
-            if (!value.isEmpty())
-                value
-            else
-                error("$key key is empty")
-        }
+    fun clearAll() {
+        sharedPreferences.edit { clear() }
+        persistDefaults()
     }
 
-    fun clearAll() = sharedPreferences.edit().clear().apply()
+    private val defaults: Map<String, Any>
+        get() = mapOf(
+            "city" to "Kharkiv",
+            "currentTemperature" to 0f,
+            "jpegQuality" to 50,
+            "correctionThreshold" to 100,
+            "saveImages" to true,
+            "saveTemperature" to true,
+            "boilerTemp" to 0,
+            "scanVotes" to 3,
+            "minConfidence" to 70,
+        )
 
+    private inner class StringPref(val key: String, val def: String) : ReadWriteProperty<Any, String> {
+        override fun getValue(thisRef: Any, property: KProperty<*>) = sharedPreferences.getString(key, def) ?: def
+        override fun setValue(thisRef: Any, property: KProperty<*>, value: String) = sharedPreferences.edit { putString(key, value) }
+    }
+
+    private inner class IntPref(val key: String, val def: Int) : ReadWriteProperty<Any, Int> {
+        override fun getValue(thisRef: Any, property: KProperty<*>) = sharedPreferences.getInt(key, def)
+        override fun setValue(thisRef: Any, property: KProperty<*>, value: Int) = sharedPreferences.edit { putInt(key, value) }
+    }
+
+    private inner class FloatPref(val key: String, val def: Float) : ReadWriteProperty<Any, Float> {
+        override fun getValue(thisRef: Any, property: KProperty<*>) = sharedPreferences.getFloat(key, def)
+        override fun setValue(thisRef: Any, property: KProperty<*>, value: Float) = sharedPreferences.edit { putFloat(key, value) }
+    }
+
+    private inner class BoolPref(val key: String, val def: Boolean) : ReadWriteProperty<Any, Boolean> {
+        override fun getValue(thisRef: Any, property: KProperty<*>) = sharedPreferences.getBoolean(key, def)
+        override fun setValue(thisRef: Any, property: KProperty<*>, value: Boolean) = sharedPreferences.edit { putBoolean(key, value) }
+    }
+
+    companion object {
+        const val NAME = "main_prefs"
+    }
 }

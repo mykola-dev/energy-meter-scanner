@@ -1,38 +1,19 @@
 package ds.meterscanner.util
 
-import L
-import android.os.Handler
-import android.os.Looper
-import android.support.annotation.ColorRes
 import android.text.format.DateFormat
+import androidx.annotation.ColorRes
 import ds.meterscanner.R
 
-val timeDateFormat = "HH:mm dd.MM.yyyy"
-val timeFormat = "HH:mm"
+private const val TIME_DATE_FORMAT = "HH:mm dd.MM.yyyy"
 
-fun formatTimeDate(millis: Long): String = DateFormat.format(timeDateFormat, millis).toString()
+fun formatTimeDate(millis: Long): String = DateFormat.format(TIME_DATE_FORMAT, millis).toString()
 
-fun formatTime(millis: Long): String = DateFormat.format(timeFormat, millis).toString()
-
-// for debug only
-fun Long.formatMillis() = DateFormat.format("HH:mm:ss dd.MM.yy", this).toString()
-
-fun post(runnable: () -> Unit) {
-    val h = Handler(Looper.getMainLooper())
-    h.post(runnable)
-}
-
-fun postDelayed(delay: Long, runnable: () -> Unit) {
-    val h = Handler(Looper.getMainLooper())
-    h.postDelayed(runnable, delay)
-}
-
-fun <T> profile(name: String = "", f: () -> T): T {
-    val start = System.currentTimeMillis()
-    return try {
-        f()
-    } finally {
-        L.i("profile [$name] ===> ${System.currentTimeMillis() - start}ms")
+object MathTools {
+    /** y at [x] on the line through (x1, y1) and (x2, y2) */
+    fun findY(x1: Double, y1: Double, x2: Double, y2: Double, x: Double): Double {
+        val k = (y2 - y1) / (x2 - x1)
+        val b = y1 - x1 * k
+        return x * k + b
     }
 }
 

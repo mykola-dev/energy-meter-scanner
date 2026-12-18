@@ -1,56 +1,31 @@
 package ds.meterscanner.auth
 
-import L
-import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
-import kotlinx.coroutines.experimental.suspendAtomicCancellableCoroutine
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.tasks.await
 
+class Authenticator(private val auth: FirebaseAuth) {
 
-class Authenticator(
-    private val auth: FirebaseAuth,
-    private val firebaseAnalytics: FirebaseAnalytics
-) {
-
-    private val authListeners = mutableMapOf<String, FirebaseAuth.AuthStateListener>()
-
-    init {
-        L.i("::: AuthManager initialized")
-    }
-
-    fun startListen(obj: Any, callback: (Boolean) -> Unit) {
-        val listener = FirebaseAuth.AuthStateListener {
-            val user = it.currentUser
-            callback(user != null)
-            firebaseAnalytics.setUserId(user?.email ?: user?.uid)
-            firebaseAnalytics.setUserProperty("email", user?.email)
-        }
-        authListeners.put(obj.toString(), listener)
+    /** current user, re-emitted on every sign in / sign out */
+    val user: Flow<FirebaseUser?> = callbackFlow {
+        val listener = FirebaseAuth.AuthStateListener { trySend(it.currentUser) }
         auth.addAuthStateListener(listener)
+        awaitClose { auth.removeAuthStateListener(listener) }
+    }.distinctUntilChangedBy { it?.uid }
+
+    suspend fun signIn(login: String, pass: String) {
+        auth.signInWithEmailAndPassword(login, pass).await()
     }
 
-    fun stopListen(obj: Any) {
-        auth.removeAuthStateListener(authListeners[obj.toString()]!!)
-        authListeners.remove(obj.toString())
+    suspend fun signUp(login: String, pass: String) {
+        auth.createUserWithEmailAndPassword(login, pass).await()
     }
 
-    suspend fun signIn(login: String, pass: String) = suspendAtomicCancellableCoroutine<Unit> { suspendable ->
-        auth.signInWithEmailAndPassword(login, pass)
-            .addOnSuccessListener { suspendable.resume(Unit) }
-            .addOnFailureListener { suspendable.resumeWithException(it) }
-    }
+    fun signOut() = auth.signOut()
 
-    suspend fun signUp(login: String, pass: String) = suspendAtomicCancellableCoroutine<Unit> { suspendable ->
-        auth.createUserWithEmailAndPassword(login, pass)
-            .addOnSuccessListener { suspendable.resume(Unit) }
-            .addOnFailureListener { suspendable.resumeWithException(it) }
-    }
-
-    fun signOut() {
-        auth.signOut()
-    }
-
-    fun getUser(): FirebaseUser? = auth.currentUser
-
-    fun isLoggedIn() = getUser() != null
+    val currentUser: FirebaseUser? get() = auth.currentUser
 }

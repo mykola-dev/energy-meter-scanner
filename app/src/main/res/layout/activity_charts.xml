@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<android.support.design.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/coordinator"
@@ -7,9 +7,11 @@
     android:layout_height="match_parent"
     >
 
-    <include layout="@layout/toolbar" />
+    <include
+        android:id="@+id/toolbarLayout"
+        layout="@layout/toolbar" />
 
-    <ds.meterscanner.ui.widget.RefreshLayout
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/progressView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -88,5 +90,5 @@
             </RadioGroup>
 
         </LinearLayout>
-    </ds.meterscanner.ui.widget.RefreshLayout>
-</android.support.design.widget.CoordinatorLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- debug only: lets `adb shell am start` open the scanner directly, without login -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <activity
+            android:name=".ui.scanner.ScannerActivity"
+            android:exported="true"
+            tools:node="merge" />
+    </application>
+</manifest>
