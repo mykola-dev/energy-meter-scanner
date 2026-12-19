@@ -11,15 +11,8 @@ data class Snapshot(
     var outsideTemp: Int? = null,
     var boilerTemp: Int = 0,
     var image: String? = null,
+    var timestamp: Long = System.currentTimeMillis(),
+    var id: String? = null,
 ) {
-    var timestamp: Long = System.currentTimeMillis()
-        set(value) {
-            field = value
-            date = formatTimeDate(value)
-        }
-
-    var id: String? = null
-
-    /** human readable copy of [timestamp], kept for the old data format */
     var date: String = formatTimeDate(timestamp)
 }

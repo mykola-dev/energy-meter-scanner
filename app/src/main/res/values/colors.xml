@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#7cb342</color>
-    <color name="colorPrimaryDark">#558b2f</color>
-    <color name="colorAccent">@color/md_deep_orange_700</color>
+    <color name="colorPrimary">#00695C</color>
+    <color name="colorPrimaryDark">#004D41</color>
+    <color name="colorAccent">#00695C</color>
 
     <color name="white">#ffffff</color>
     <color name="white_alpha">#6fff</color>

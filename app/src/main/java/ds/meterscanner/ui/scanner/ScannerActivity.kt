@@ -31,12 +31,10 @@ import ds.meterscanner.databinding.ActivityScannerBinding
 import ds.meterscanner.ui.base.BaseActivity
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import timber.log.Timber
-import kotlin.math.roundToInt
 
 class ScannerActivity : BaseActivity<ActivityScannerBinding>(ActivityScannerBinding::inflate) {
 
     override val viewModel: ScannerViewModel by viewModel()
-    override val applySystemInsets = false
 
     private var camera: Camera? = null
     private var cameraProvider: ProcessCameraProvider? = null
@@ -74,6 +72,7 @@ class ScannerActivity : BaseActivity<ActivityScannerBinding>(ActivityScannerBind
         previewView.doOnLayout { startCamera() }
         setupGestures()
 
+        manualButton.setOnClickListener { setResult(Activity.RESULT_OK, Intent().putExtra("value", "")); finish() }
         torchButton.setOnClickListener {
             val cam = camera ?: return@setOnClickListener
             cam.cameraControl.enableTorch(cam.cameraInfo.torchState.value != TorchState.ON)
@@ -82,10 +81,8 @@ class ScannerActivity : BaseActivity<ActivityScannerBinding>(ActivityScannerBind
         collect(viewModel.status) { s ->
             statusLabel.text = when {
                 !s.ready -> getString(R.string.model_loading)
-                s.text.isEmpty() -> getString(R.string.aim_at_digits)
-                else -> getString(
-                    R.string.scan_status, s.text, (s.confidence * 100).roundToInt(), s.votes, s.votesNeeded, s.millis
-                )
+                s.votes == 0 -> getString(R.string.aim_at_digits)
+                else -> "${s.text}   ·   ${s.votes}/${s.votesNeeded}"
             }
             cutoutView.highlight = s.votes > 0
         }
@@ -142,6 +139,7 @@ class ScannerActivity : BaseActivity<ActivityScannerBinding>(ActivityScannerBind
 
         provider.unbindAll()
         val cam = provider.bindToLifecycle(this@ScannerActivity, CameraSelector.DEFAULT_BACK_CAMERA, group)
+        torchButton.isEnabled = cam.cameraInfo.hasFlashUnit()
         camera = cam
         cameraProvider = provider
         this@ScannerActivity.preview = preview
@@ -179,13 +177,13 @@ class ScanContract : ActivityResultContract<Unit, ScanResult?>() {
 
     override fun parseResult(resultCode: Int, intent: Intent?): ScanResult? {
         if (resultCode != Activity.RESULT_OK || intent == null || !intent.hasExtra(VALUE)) return null
-        return ScanResult(intent.getIntExtra(VALUE, 0), intent.getStringExtra(IMAGE))
+        return ScanResult(intent.getStringExtra(VALUE) ?: return null, intent.getStringExtra(IMAGE), intent.getLongExtra("time", System.currentTimeMillis()))
     }
 
     companion object {
         private const val VALUE = "value"
         private const val IMAGE = "image"
 
-        fun toIntent(result: ScanResult) = Intent().putExtra(VALUE, result.value).putExtra(IMAGE, result.imagePath)
+        fun toIntent(result: ScanResult) = Intent().putExtra(VALUE, result.value).putExtra(IMAGE, result.imagePath).putExtra("time", result.time)
     }
 }

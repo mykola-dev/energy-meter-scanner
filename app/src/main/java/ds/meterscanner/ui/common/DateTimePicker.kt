@@ -8,8 +8,8 @@ import java.util.Calendar
 import java.util.TimeZone
 
 /** material date picker followed by a time picker, result in local time millis */
-fun FragmentActivity.pickDateTime(initial: Long, onPicked: (Long) -> Unit) {
-    val local = Calendar.getInstance().apply { timeInMillis = initial }
+fun FragmentActivity.pickDateTime(initial: Long, zone: java.time.ZoneId, onPicked: (Long) -> Unit) {
+    val local = Calendar.getInstance(TimeZone.getTimeZone(zone)).apply { timeInMillis = initial }
 
     // MaterialDatePicker works with UTC midnight
     val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
@@ -29,7 +29,7 @@ fun FragmentActivity.pickDateTime(initial: Long, onPicked: (Long) -> Unit) {
             .setMinute(local.get(Calendar.MINUTE))
             .build()
         timePicker.addOnPositiveButtonClickListener {
-            val result = Calendar.getInstance().apply {
+            val result = Calendar.getInstance(TimeZone.getTimeZone(zone)).apply {
                 clear()
                 set(
                     picked.get(Calendar.YEAR), picked.get(Calendar.MONTH), picked.get(Calendar.DAY_OF_MONTH),

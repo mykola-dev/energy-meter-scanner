@@ -16,19 +16,10 @@ data class CurrentWeather(val main: Main) {
     data class Main(val temp: Double)
 }
 
-class WeatherRepository(private val api: WeatherApi, private val prefs: Prefs) {
-
-    /** fresh outside temperature, falls back to the last known one */
-    suspend fun outsideTemperature(): Int {
-        val fresh = withTimeoutOrNull(5_000) {
-            try {
-                api.getWeather(prefs.city).main.temp.toFloat()
-            } catch (e: Exception) {
-                Timber.w(e, "weather fetch failed")
-                null
-            }
-        }
-        if (fresh != null) prefs.currentTemperature = fresh
-        return prefs.currentTemperature.roundToInt()
+class WeatherRepository(private val api: WeatherApi) {
+    suspend fun temperature(city: String): Int? = withTimeoutOrNull(5000) {
+        try { api.getWeather(city).main.temp.roundToInt() }
+        catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
+        catch (_: Exception) { null }
     }
 }

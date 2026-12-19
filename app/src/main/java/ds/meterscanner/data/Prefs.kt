@@ -6,13 +6,17 @@ import androidx.core.content.edit
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
-/**
- * Plain SharedPreferences wrapper. File name and keys match the settings screen (res/xml/prefs.xml).
- * Defaults are persisted on first start so the preference UI shows them.
- */
-class Prefs(context: Context) {
+/** Keep the existing preference file for the first signed-in account. */
+class Prefs(private val context: Context) {
+    private val legacy = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+    private var sharedPreferences = legacy
 
-    val sharedPreferences: SharedPreferences = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+    fun select(uid: String, demo: Boolean) {
+        if (!demo && !legacy.contains("owner")) legacy.edit { putString("owner",uid) }
+        sharedPreferences = if (!demo && legacy.getString("owner",null)==uid) legacy
+            else context.getSharedPreferences("meter_settings_$uid",Context.MODE_PRIVATE)
+        persistDefaults()
+    }
 
     var city by StringPref("city", "Kharkiv")
     var currentTemperature by FloatPref("currentTemperature", 0f)
@@ -41,11 +45,6 @@ class Prefs(context: Context) {
                 is Boolean -> putBoolean(key, value)
             }
         }
-    }
-
-    fun clearAll() {
-        sharedPreferences.edit { clear() }
-        persistDefaults()
     }
 
     private val defaults: Map<String, Any>

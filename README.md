@@ -1,30 +1,32 @@
 # Energy Meter Scanner
-#### The easy way to collect gas/electric/water/etc meter stats
 
-Powered by Anyline OCR SDK
+Android 8+ meter journal. The `ml-recognizer` application ID is `ds.meterscanner.ml`. It installs separately from the original Anyline app. The recognition model is bundled. CameraX uses a five-digit window and a LiteRT runtime supplied by Google Play services.
 
-### Quick Start
-- Setup your Firebase account (DB, Storage, Email Authentication and Remote Config are required). Fortunately Android Studio is able to do it for you.
-- Register Anyline API token here https://www.anyline.io/
-- Save token in the Firebase Remote Config under `anyline_api_key` key
+## Build
 
-That's it!
+Use the Gradle wrapper, Android SDK specified in app/build.gradle.kts, JDK 17 and a local app/google-services.json matching the application ID. Configure Firebase email authentication, Realtime Database and Storage for your project. Keep each user's data restricted to that user. Set weather.appid in local.properties to enable weather lookup. No Anyline credentials are used.
 
-<img src="https://github.com/deviant-studio/energy-meter-scanner/blob/master/media/IMG_20170127_135724.jpg" width="40%"/> <img src="https://github.com/deviant-studio/energy-meter-scanner/blob/master/media/IMG_20170127_140659.jpg" width="40%"/>
+```powershell
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+.\gradlew.bat :app:assembleRelease
+```
 
-<img src="https://github.com/deviant-studio/energy-meter-scanner/blob/master/media/qemu-system-i386_2017-01-29_10-40-09.jpg" width="40%"/> <img src="https://github.com/deviant-studio/energy-meter-scanner/blob/master/media/qemu-system-i386_2017-01-29_10-41-50.jpg" width="40%"/>
+For a local walkthrough, tap **Demo** on the sign-in screen in either debug or release. Its sample readings exist only in memory. Demo scans with photos are temporary and separate from account data. Production sign-in uses Firebase. The app reads users/{uid}/snapshots, retains old image URLs and uses images/{uid}/{key} for new uploads. Confirmed changes are queued as private per-record files in noBackupFilesDir and retried with WorkManager. Keep the application installed until outstanding changes have synced.
 
-<img src="https://github.com/deviant-studio/energy-meter-scanner/blob/master/media/qemu-system-i386_2017-01-29_10-42-07.jpg" width="40%"/> <img src="https://github.com/deviant-studio/energy-meter-scanner/blob/master/media/qemu-system-i386_2017-01-29_10-42-38.jpg" width="40%"/>
+## Charts
 
-<img src="https://github.com/deviant-studio/energy-meter-scanner/blob/master/media/qemu-system-i386_2017-01-29_10-43-30.jpg" width="40%"/> <img src="https://github.com/deviant-studio/energy-meter-scanner/blob/master/media/qemu-system-i386_2017-01-30_10-39-39.jpg" width="40%"/>
+Switch between individual readings, days, Monday-based weeks, months and calendar years. Select a period, zoom or scrub the chart, then inspect its source readings. The overview covers the season starting September 1. With correction enabled a decrease is estimated using adjacent rates when possible. Unsupported intervals stay unknown. Calendar allocation stops at the last reading. See [calculation rules](docs/rethink/03-engine.md) and [irregular samples](docs/rethink/07-intervals.md).
 
-### Technologies used in this project:
-- Kotlin 1.2
-- Anyline OCR engine
-- Firebase
-- MVVM (sort of)
-- Architecture Components
-- Databindings (from [bindingtools](https://github.com/deviant-studio/bindingtools))
-- Kodein DI
-- OpenWeatherMap API
-- Kotlin Coroutines
+## Tests
+
+SeriesTest uses synthetic inputs. HistoryTest also checks totals against ml/data/snapshots.json if available. MeterRecognizerTest requires a private device test set as described in its source. Never commit credentials, exports or training images.
+
+For the optional transaction integration test run a disposable Firebase Database emulator on localhost port 19091 with a demo project. On an isolated test emulator with the debug and instrumentation APKs installed, run
+
+```powershell
+adb reverse tcp:19091 tcp:19091
+adb shell am instrument -w -e localDb true -e class ds.meterscanner.db.TransactionTest ds.meterscanner.ml.test/androidx.test.runner.AndroidJUnitRunner
+adb reverse --remove tcp:19091
+```
+
+Only the debug variant permits cleartext to the loopback test server. See the [design and implementation notes](docs/rethink/README.md) for scope and remaining checks.

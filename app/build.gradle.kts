@@ -1,6 +1,7 @@
 import java.util.Properties
 
 plugins {
+    alias(libs.plugins.compose)
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.services)
 }
@@ -35,6 +36,7 @@ android {
     }
 
     buildFeatures {
+        compose = true
         viewBinding = true
         buildConfig = true
     }
@@ -50,16 +52,20 @@ android {
 }
 
 dependencies {
+    implementation(platform("androidx.compose:compose-bom:2026.02.01"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core:1.7.8")
+    implementation("androidx.activity:activity-compose:${libs.versions.activity.get()}")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:${libs.versions.lifecycle.get()}")
+    implementation("io.coil-kt.coil3:coil-compose:${libs.versions.coil.get()}")
+    implementation("androidx.work:work-runtime-ktx:2.11.2")
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.swiperefreshlayout)
-    implementation(libs.androidx.gridlayout)
-    implementation(libs.androidx.preference.ktx)
     implementation(libs.material)
 
     implementation(libs.camera.camera2)
@@ -77,12 +83,9 @@ dependencies {
     implementation(libs.coroutines.play.services)
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson)
-    implementation(libs.okhttp.logging)
     implementation(libs.coil)
     implementation(libs.coil.network.okhttp)
     implementation(libs.timber)
-    // TODO charts screen: hellocharts is built on support-v4 (needs Jetifier), replace when charts move to Compose
-    implementation(libs.hellocharts)
 
     debugImplementation(libs.leakcanary)
 

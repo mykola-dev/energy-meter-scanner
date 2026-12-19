@@ -40,7 +40,7 @@ data class ScanStatus(
     val millis: Long = 0,
 )
 
-data class ScanResult(val value: Int, val imagePath: String?)
+data class ScanResult(val value: String, val imagePath: String?, val time: Long)
 
 class ScannerViewModel(
     context: Application,
@@ -132,6 +132,7 @@ class ScannerViewModel(
 
         if (accepted != null) {
             done = true
+            val capturedAt = System.currentTimeMillis()
             val (text, bestCrop) = accepted
             val file = File(context.cacheDir, "scan_${System.currentTimeMillis()}.jpg")
             val path = try {
@@ -141,7 +142,7 @@ class ScannerViewModel(
                 Timber.w(e, "crop save failed")
                 null
             }
-            _result.trySend(ScanResult(text.toInt(), path))
+            _result.trySend(ScanResult(text, path, capturedAt))
         }
     }
 

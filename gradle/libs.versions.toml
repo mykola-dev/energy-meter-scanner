@@ -24,7 +24,6 @@ okhttp = "5.5.1"
 coil = "3.7.0"
 timber = "5.0.1"
 leakcanary = "2.14"
-hellocharts = "1.5.8"
 
 junit = "4.13.2"
 androidxTestRunner = "1.7.0"
@@ -63,7 +62,6 @@ coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 leakcanary = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
-hellocharts = { module = "com.github.lecho:hellocharts-library", version.ref = "hellocharts" }
 
 junit = { module = "junit:junit", version.ref = "junit" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
@@ -71,5 +69,6 @@ androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "a
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 
 [plugins]
+compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }

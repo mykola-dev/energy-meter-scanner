@@ -3,7 +3,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <application>
+    <application android:networkSecurityConfig="@xml/debug_network">
         <activity
             android:name=".ui.scanner.ScannerActivity"
             android:exported="true"

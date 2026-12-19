@@ -25,6 +25,7 @@
         android:layout_gravity="bottom"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:background="#B3102422"
         android:padding="16dp">
 
         <TextView
@@ -36,6 +37,12 @@
             android:textColor="@color/white"
             android:textSize="18sp"
             tools:text="50620  93%  2/3  4 ms" />
+
+        <Button
+            android:id="@+id/manualButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/manual" />
 
         <ImageButton
             android:id="@+id/torchButton"

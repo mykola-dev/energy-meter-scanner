@@ -25,19 +25,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ui.settings.SettingsActivity" />
-        <activity android:name=".ui.charts.ChartsActivity" />
-        <activity android:name=".ui.history.HistoryActivity" />
         <activity
             android:name=".ui.scanner.ScannerActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.Fullscreen" />
-        <activity
-            android:name=".ui.auth.AuthActivity"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".ui.details.DetailsActivity"
-            android:windowSoftInputMode="adjustResize|stateAlwaysHidden" />
     </application>
 
 </manifest>

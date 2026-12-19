@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="740" viewBox="0 0 1120 740">
+<title>Огляд, графіки та пояснення поправки. Демонстраційні дані</title>
+<defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#F6F5F0" stroke-width="2"/></pattern></defs>
+<rect width="1120" height="740" fill="#DCE5DF"/>
+<g font-family="Segoe UI" fill="#142E31">
+<g transform="translate(26,36)">
+<rect x="0" y="0" width="344" height="668" rx="30" fill="#F6F5F0"/>
+<rect x="137" y="654" width="70" height="4" rx="2" fill="#142E31"/>
+<text x="22" y="46" font-size="24" fill="#142E31" font-weight="700" text-anchor="start">Огляд</text>
+<rect x="18" y="580" width="308" height="1" rx="0" fill="#CFDBD5"/>
+<rect x="36" y="589" width="64" height="29" rx="15" fill="#CAE8DD"/>
+<text x="68" y="636" font-size="13" fill="#006C63" font-weight="600" text-anchor="middle">Огляд</text>
+<path d="M59 604l9 -8 9 8v7h-18z" fill="none" stroke="#006C63" stroke-width="2" stroke-linecap="round"/>
+<text x="172" y="636" font-size="13" fill="#486562" font-weight="600" text-anchor="middle">Графіки</text>
+<path d="M165 610v-8m7 8v-14m7 14v-10" fill="none" stroke="#486562" stroke-width="2" stroke-linecap="round"/>
+<text x="276" y="636" font-size="13" fill="#486562" font-weight="600" text-anchor="middle">Історія</text>
+<path d="M268 598h16m-16 6h16m-16 6h16" fill="none" stroke="#486562" stroke-width="2" stroke-linecap="round"/>
+<text x="318" y="44" font-size="14" fill="#006C63" font-weight="600" text-anchor="end">Налаштування</text>
+<text x="22" y="98" font-size="15" fill="#486562" font-weight="400" text-anchor="start">19 грудня   ·   08:40</text>
+<text x="20" y="158" font-size="62" fill="#142E31" font-weight="600" text-anchor="start">00824</text>
+<text x="208" y="157" font-size="24" fill="#486562" font-weight="400" text-anchor="start">м³</text>
+<text x="22" y="194" font-size="17" fill="#006C63" font-weight="600" text-anchor="start">+14 м³ за 2 доби</text>
+<rect x="22" y="223" width="300" height="1" rx="0" fill="#CFDBD5"/>
+<text x="22" y="260" font-size="19" fill="#142E31" font-weight="600" text-anchor="start">Цей сезон</text>
+<text x="318" y="260" font-size="14" fill="#006C63" font-weight="600" text-anchor="end">Деталі  →</text>
+<text x="22" y="298" font-size="28" fill="#142E31" font-weight="600" text-anchor="start">386 м³</text>
+<rect x="28" y="390.2" width="51" height="41.8" rx="5" fill="#006C63"/>
+<text x="53" y="455" font-size="13" fill="#486562" font-weight="400" text-anchor="middle">Вер</text>
+<rect x="104" y="365.88" width="51" height="66.12" rx="5" fill="#006C63"/>
+<text x="129" y="455" font-size="13" fill="#486562" font-weight="400" text-anchor="middle">Жов</text>
+<rect x="180" y="324.08" width="51" height="107.92" rx="5" fill="#006C63"/>
+<text x="205" y="455" font-size="13" fill="#486562" font-weight="400" text-anchor="middle">Лис</text>
+<rect x="256" y="354.48" width="51" height="77.52" rx="5" fill="#006C63"/>
+<rect x="256" y="354.48" width="51" height="77.52" rx="5" fill="url(#h)"/>
+<text x="281" y="455" font-size="13" fill="#486562" font-weight="400" text-anchor="middle">Гру</text>
+<rect x="22" y="486" width="300" height="52" rx="16" fill="#006C63"/>
+<text x="172" y="519" font-size="18" fill="white" font-weight="600" text-anchor="middle">Сканувати</text>
+<text x="172" y="563" font-size="15" fill="#006C63" font-weight="600" text-anchor="middle">Ввести вручну</text>
+</g>
+<g transform="translate(388,36)">
+<rect x="0" y="0" width="344" height="668" rx="30" fill="#F6F5F0"/>
+<rect x="137" y="654" width="70" height="4" rx="2" fill="#142E31"/>
+<text x="22" y="46" font-size="24" fill="#142E31" font-weight="700" text-anchor="start">Графіки</text>
+<rect x="18" y="580" width="308" height="1" rx="0" fill="#CFDBD5"/>
+<text x="68" y="636" font-size="13" fill="#486562" font-weight="600" text-anchor="middle">Огляд</text>
+<path d="M59 604l9 -8 9 8v7h-18z" fill="none" stroke="#486562" stroke-width="2" stroke-linecap="round"/>
+<rect x="140" y="589" width="64" height="29" rx="15" fill="#CAE8DD"/>
+<text x="172" y="636" font-size="13" fill="#006C63" font-weight="600" text-anchor="middle">Графіки</text>
+<path d="M165 610v-8m7 8v-14m7 14v-10" fill="none" stroke="#006C63" stroke-width="2" stroke-linecap="round"/>
+<text x="276" y="636" font-size="13" fill="#486562" font-weight="600" text-anchor="middle">Історія</text>
+<path d="M268 598h16m-16 6h16m-16 6h16" fill="none" stroke="#486562" stroke-width="2" stroke-linecap="round"/>
+<text x="320" y="44" font-size="16" fill="#006C63" font-weight="600" text-anchor="end">Сезон  ▾</text>
+<rect x="20" y="70" width="304" height="38" rx="16" fill="#E2E8E3"/>
+<rect x="20" y="70" width="104" height="38" rx="16" fill="#142E31"/>
+<text x="72" y="94" font-size="14" fill="white" font-weight="600" text-anchor="middle">Витрата</text>
+<text x="172" y="94" font-size="14" fill="#486562" font-weight="600" text-anchor="middle">За добу</text>
+<text x="272" y="94" font-size="14" fill="#486562" font-weight="600" text-anchor="middle">Покази</text>
+<text x="20" y="153" font-size="32" fill="#142E31" font-weight="600" text-anchor="start">386 м³</text>
+<text x="318" y="150" font-size="15" fill="#006C63" font-weight="600" text-anchor="end">По місяцях  ▾</text>
+<text x="22" y="181" font-size="14" fill="#486562" font-weight="400" text-anchor="start">1 вересня — 19 грудня</text>
+<text x="45" y="365" font-size="12" fill="#486562" font-weight="400" text-anchor="end">0</text>
+<rect x="51" y="360" width="270" height="1" rx="0" fill="#CFDBD5"/>
+<text x="45" y="315" font-size="12" fill="#486562" font-weight="400" text-anchor="end">50</text>
+<rect x="51" y="310" width="270" height="1" rx="0" fill="#CFDBD5"/>
+<text x="45" y="265" font-size="12" fill="#486562" font-weight="400" text-anchor="end">100</text>
+<rect x="51" y="260" width="270" height="1" rx="0" fill="#CFDBD5"/>
+<text x="45" y="215" font-size="12" fill="#486562" font-weight="400" text-anchor="end">150</text>
+<rect x="51" y="210" width="270" height="1" rx="0" fill="#CFDBD5"/>
+<rect x="63" y="305" width="43" height="55" rx="4" fill="#89B6A9"/>
+<text x="84" y="382" font-size="13" fill="#486562" font-weight="400" text-anchor="middle">Вер</text>
+<text x="84" y="415" font-size="14" fill="#142E31" font-weight="600" text-anchor="middle">+16°</text>
+<rect x="130" y="273" width="43" height="87" rx="4" fill="#89B6A9"/>
+<text x="151" y="382" font-size="13" fill="#486562" font-weight="400" text-anchor="middle">Жов</text>
+<text x="151" y="415" font-size="14" fill="#142E31" font-weight="600" text-anchor="middle">+8°</text>
+<rect x="197" y="218" width="43" height="142" rx="4" fill="#89B6A9"/>
+<text x="218" y="382" font-size="13" fill="#486562" font-weight="400" text-anchor="middle">Лис</text>
+<text x="218" y="415" font-size="14" fill="#142E31" font-weight="600" text-anchor="middle">+3°</text>
+<rect x="264" y="258" width="43" height="102" rx="4" fill="#006C63"/>
+<rect x="264" y="258" width="43" height="102" rx="4" fill="url(#h)"/>
+<text x="285" y="248" font-size="17" fill="#99440D" font-weight="600" text-anchor="middle">◆</text>
+<text x="285" y="382" font-size="13" fill="#486562" font-weight="400" text-anchor="middle">Гру</text>
+<text x="285" y="415" font-size="14" fill="#142E31" font-weight="600" text-anchor="middle">−4°</text>
+<text x="20" y="415" font-size="13" fill="#486562" font-weight="400" text-anchor="start">°C</text>
+<rect x="20" y="439" width="304" height="90" rx="16" fill="#E0ECE5"/>
+<text x="34" y="469" font-size="18" fill="#142E31" font-weight="600" text-anchor="start">Грудень  ·  102 м³</text>
+<text x="34" y="495" font-size="14" fill="#486562" font-weight="400" text-anchor="start">До 19 грудня, 08:40</text>
+<text x="34" y="517" font-size="14" fill="#99440D" font-weight="600" text-anchor="start">◆  Є поправка   →</text>
+<text x="22" y="561" font-size="15" fill="#006C63" font-weight="600" text-anchor="start">Поправка увімкнена</text>
+<text x="320" y="561" font-size="14" fill="#006C63" font-weight="600" text-anchor="end">Таблиця</text>
+</g>
+<g transform="translate(750,36)">
+<rect x="0" y="0" width="344" height="668" rx="30" fill="#F6F5F0"/>
+<rect x="137" y="654" width="70" height="4" rx="2" fill="#142E31"/>
+<text x="22" y="46" font-size="21" fill="#142E31" font-weight="700" text-anchor="start">←   Як отримали +12 м³</text>
+<text x="22" y="89" font-size="15" fill="#486562" font-weight="400" text-anchor="start">17 грудня   ·   08:40</text>
+<rect x="20" y="108" width="304" height="95" rx="16" fill="#142E31"/>
+<rect x="34" y="122" width="51" height="66" rx="6" fill="#294548"/>
+<text x="60" y="170" font-size="41" fill="white" font-weight="600" text-anchor="middle">0</text>
+<rect x="90" y="122" width="51" height="66" rx="6" fill="#294548"/>
+<text x="116" y="170" font-size="41" fill="white" font-weight="600" text-anchor="middle">0</text>
+<rect x="146" y="122" width="51" height="66" rx="6" fill="#294548"/>
+<text x="172" y="170" font-size="41" fill="white" font-weight="600" text-anchor="middle">8</text>
+<rect x="202" y="122" width="51" height="66" rx="6" fill="#294548"/>
+<text x="228" y="170" font-size="41" fill="white" font-weight="600" text-anchor="middle">1</text>
+<rect x="258" y="122" width="51" height="66" rx="6" fill="#294548"/>
+<text x="284" y="170" font-size="41" fill="white" font-weight="600" text-anchor="middle">0</text>
+<text x="22" y="235" font-size="17" fill="#99440D" font-weight="600" text-anchor="start">Показ зменшився на 200 м³</text>
+<text x="22" y="261" font-size="14" fill="#486562" font-weight="400" text-anchor="start">Було 01010, стало 00810. Поріг 100 м³.</text>
+<rect x="22" y="284" width="300" height="1" rx="0" fill="#CFDBD5"/>
+<text x="22" y="319" font-size="18" fill="#142E31" font-weight="600" text-anchor="start">Сусідні зміни</text>
+<text x="65" y="361" font-size="23" fill="#006C63" font-weight="600" text-anchor="middle">+10</text>
+<text x="65" y="405" font-size="13" fill="#486562" font-weight="400" text-anchor="middle">15 гру</text>
+<text x="171" y="361" font-size="23" fill="#99440D" font-weight="600" text-anchor="middle">+12</text>
+<text x="171" y="405" font-size="13" fill="#486562" font-weight="400" text-anchor="middle">17 гру</text>
+<text x="277" y="361" font-size="23" fill="#006C63" font-weight="600" text-anchor="middle">+14</text>
+<text x="277" y="405" font-size="13" fill="#486562" font-weight="400" text-anchor="middle">19 гру</text>
+<path d="M65 382L171 377L277 372" fill="none" stroke="#006C63" stroke-width="2" stroke-linecap="round"/>
+<rect x="60" y="377" width="10" height="10" rx="5" fill="#006C63"/>
+<rect x="166" y="372" width="10" height="10" rx="5" fill="#99440D"/>
+<rect x="272" y="367" width="10" height="10" rx="5" fill="#006C63"/>
+<text x="22" y="445" font-size="15" fill="#142E31" font-weight="400" text-anchor="start">Між замірами по дві доби, тому</text>
+<text x="22" y="467" font-size="15" fill="#142E31" font-weight="400" text-anchor="start">беремо середнє від +10 і +14.</text>
+<text x="22" y="505" font-size="15" fill="#486562" font-weight="400" text-anchor="start">Оцінка витрати</text>
+<text x="321" y="505" font-size="17" fill="#006C63" font-weight="600" text-anchor="end">+12 м³</text>
+<text x="22" y="532" font-size="15" fill="#486562" font-weight="400" text-anchor="start">Зміщення ряду</text>
+<text x="321" y="532" font-size="17" fill="#142E31" font-weight="600" text-anchor="end">+212 м³</text>
+<rect x="22" y="556" width="300" height="49" rx="16" fill="#006C63"/>
+<text x="172" y="587" font-size="16" fill="white" font-weight="600" text-anchor="middle">Відкрити заміри</text>
+<text x="172" y="632" font-size="14" fill="#006C63" font-weight="600" text-anchor="middle">Показати без поправки</text>
+</g>
+</g></svg>

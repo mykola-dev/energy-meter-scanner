@@ -47,7 +47,7 @@ class CutoutView @JvmOverloads constructor(context: Context, attrs: AttributeSet
 
     override fun onDraw(canvas: Canvas) {
         canvas.drawPath(path, dim)
-        stroke.color = if (highlight) Color.GREEN else Color.WHITE
+        stroke.color = if (highlight) 0xFF82EED1.toInt() else Color.WHITE
         canvas.drawRect(cutout, stroke)
     }
 }

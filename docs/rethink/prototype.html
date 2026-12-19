@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лічильник · інтерактивний ескіз</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f8f8f3;--ink:#102e2c;--mut:#506763;--brand:#00665a;--pale:#dfede6;--line:#cedbd4;--soft:#87b7ab;--warn:#974308;--on:#fff;margin:0;color:var(--ink);background:#dce5df;font:16px/1.4 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+body.dark{--bg:#112623;--ink:#edfaf4;--mut:#aec7c0;--brand:#78e1c4;--pale:#233f39;--line:#37554f;--soft:#498f82;--warn:#ffba80;--on:#112623;background:#071916}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:48px;background:none;border:none;font-weight:600;padding:0 12px;border-radius:16px;color:var(--brand)}button:hover{background-color:var(--pale)}button:focus-visible{outline:3px solid #de874c;outline-offset:1px}
+body>header{max-width:1190px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:14px}
+main{display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:24px;padding:4px 12px 32px}
+article{width:min(370px,100%);background:var(--bg);border-radius:32px;min-height:732px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 40px #132f2812}
+section{padding:20px;flex:1}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.7px}h2{font-size:19px}small,.mut{color:var(--mut);font-size:14px}strong{font-size:36px;letter-spacing:-1px;line-height:1.15}b{color:var(--brand)}.hero{font-weight:600;font-size:64px;line-height:1.12;letter-spacing:-2px}.hero span{font-size:24px;font-weight:400;letter-spacing:0}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}.pad{padding:16px;border-radius:20px;background:var(--pale)}.action,.action:hover{background:var(--brand);color:var(--on);width:100%;min-height:54px;font-size:17px}.wide{width:100%}nav{border-top:1px solid var(--line);padding:8px 14px 14px}nav button{font-size:13px;flex:1;color:var(--mut)}nav i{display:block;font:22px/30px "Segoe UI Symbol";width:58px;margin:0 auto 2px;border-radius:18px}nav .active i,.seg{background:var(--pale)}nav .active{color:var(--brand)}
+.seg{display:flex;border-radius:18px;padding:3px;margin:12px 0 18px}.seg button{flex:1;min-height:42px;font-size:14px;padding:0 4px}.seg .active{background:var(--ink);color:var(--bg)}
+.plot{height:154px;display:flex;align-items:end;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 50px);margin-top:14px}
+.plot button{height:100%;flex:1;min-width:0;padding:0 2px;display:flex;align-items:end;border-radius:3px}
+.plot i{display:block;background:var(--soft);width:100%;border-radius:4px 4px 0 0;position:relative}
+.plot .est i{background:repeating-linear-gradient(135deg,var(--soft) 0 3px,transparent 3px 5px)}
+.plot .sel i,.mini i{background-color:var(--brand)}
+.plot .sel i:before{content:"";position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:var(--brand);left:calc(50% - 3px)}
+.labels{display:flex;margin:6px 0 12px;font-size:12px;color:var(--mut);justify-content:space-between}
+.mini{height:112px;margin:10px 0 0;gap:12px}.mini button{padding:0 6px}.mini .est i{background:repeating-linear-gradient(135deg,var(--brand) 0 4px,transparent 4px 6px)}
+.mini+.labels span{flex:1;text-align:center}
+.warn{color:var(--warn)}.gap{margin-top:18px}.digits{display:flex;justify-content:center;gap:4px;background:#0b1213;padding:10px;border-radius:10px}
+.digits i{flex:1;background:linear-gradient(#101719,#384244 43%,#202929 75%,#0b1112);color:#fff9e9;font:bold 46px/1.45 Consolas,monospace;text-align:center;border-radius:4px;font-style:normal}
+.camera{background:radial-gradient(ellipse at center,#4a534f,#101a1b 75%);color:#fff;min-height:732px;display:flex;flex-direction:column;padding:20px}
+.camera button{color:white}.camera .action{background:#84ebc9;color:#102623}.camera button:hover{color:#112623}.frame{outline:2px solid #82eed1;outline-offset:5px;border-radius:10px;margin:18px 2px}.camera p{text-align:center}.meter{margin:auto 0}.led{height:5px;width:32px;background:#82eed1;display:inline-block;border-radius:3px;margin:2px}
+input{width:100%;border:0;border-bottom:2px solid var(--brand);background:none;font-size:46px;letter-spacing:4px;font-weight:600}button.line{text-align:left;width:100%;padding:14px 0;border-radius:0;border-bottom:1px solid var(--line)}.line span{float:right}
+@media(max-width:1181px){main{padding:0}article{display:none;border-radius:0;min-height:calc(100dvh - 65px);width:100%;max-width:500px}article.focus{display:flex}body>header{padding:6px 12px}.camera{min-height:calc(100dvh - 60px)}}
+</style>
+<header><span>Лічильник · демодані</span><button onclick="document.body.classList.toggle('dark');this.textContent=document.body.classList.contains('dark')?'☀ Світла':'☾ Темна'">☾ Темна</button></header>
+<main><article id="home" class="focus"></article><article id="chart"></article><article id="task"></article></main>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('uk-UA',{maximumFractionDigits:2}),pad=n=>String(n).padStart(5,'0')
+const data=[6,7,7,7,9,6,6,6,6,13,15,8,6,7],months=[55,87,142,102]
+let picked=7,monthly=false,rate=false,current=824,prior=818,day=14,notice=''
+function go(id){document.querySelectorAll('article').forEach(a=>a.classList.toggle('focus',a.id===id));if(matchMedia('(max-width:1181px)').matches)scrollTo(0,0)}
+function nav(n){return '<nav>'+['Огляд','Графіки','Історія'].map((x,i)=>`<button class="${i===n?'active':''}" onclick="${["go('home')","go('chart')","historyList()"][i]}"><i>${['⌂','▥','☷'][i]}</i>${x}</button>`).join('')+'</nav>'}
+function bars(values,max,mini=false){return '<div class="plot '+(mini?'mini':'')+'">'+values.map((v,i)=>`<button aria-label="${i+1}, ${fmt(v)}" class="${(mini||monthly?i===3:[1,2,3,5,6,7,8].includes(i))?'est':''} ${!mini&&picked===i?'sel':''}" onclick="selectBar(${i},${mini})"><i style="height:${v/max*95}%"></i></button>`).join('')+'</div>'}
+function selectBar(i,m){if(m){monthly=true;rate=false;go('chart')}picked=i;graphs()}
+const labels='<div class="labels"><span>Вер</span><span>Жов</span><span>Лис</span><span>Гру</span></div>'
+function overview(){$('home').innerHTML=`<section><header><h1>Огляд</h1><small>Газ · м³</small></header>
+<div style="margin:32px 0 20px"><small>${day} грудня · 00:00</small><div class="hero">${Number.isInteger(current)?pad(current):fmt(current)} <span>м³</span></div><b>${current>=prior?'+':''}${fmt(current-prior)} м³ ${day===14?'за добу':'за добу'}</b></div>
+<hr><header><h2>Цей сезон</h2><button onclick="selectBar(3,true)">Деталі →</button></header>
+<strong>${fmt(months.reduce((a,b)=>a+b))} м³</strong>${bars(months,150,true)}${labels}
+<small>${notice||'З 1 вересня · з поправкою'}</small></section>
+<div style="padding:0 20px 8px"><button class="action" onclick="camera()">${day===15?"Історія демо":"◎　Сканувати"}</button><button class="wide" onclick="day===15?location.reload():review(true)">${day===15?"Скинути демо":"Ввести вручну"}</button></div>${nav(0)}`}
+function graphs(){
+let v=monthly?months:data.slice(0,day-1),days=[30,31,30,day-1],units=rate?'м³/добу':'м³'
+if(rate)v=v.map((n,i)=>n/(monthly?days[i]:1))
+let total=monthly?months.reduce((a,b)=>a+b):data.slice(0,day-1).reduce((a,b)=>a+b)
+if(rate)total/=monthly?91+day-1:day-1
+let est=monthly?picked===3:(picked===13&&current<824)||[1,2,3,5,6,7,8].includes(picked)
+let explanation=picked===13&&current<824?'Попередня оцінка після спаду':monthly?['Повний місяць','Повний місяць','Повний місяць','До '+day+' грудня, 00:00'][picked]:picked>=5&&picked<=8?'6–10 грудня · 24 м³ за 4 доби':picked>=1&&picked<=3?'2–5 грудня · 21 м³ за 3 доби':'Є заміри на обох межах доби'
+$('chart').innerHTML=`<section><header><h1>Графіки</h1><button onclick="monthly=!monthly;picked=monthly?3:7;graphs()">${monthly?'По місяцях':'По днях'} ▾</button></header>
+<div class="seg"><button class="${rate?'':'active'}" onclick="rate=false;graphs()">Витрата</button><button class="${rate?'active':''}" onclick="rate=true;graphs()">За добу</button></div>
+<strong>${fmt(total)} ${units}</strong><div class="mut">${monthly?'1 вересня':'1 грудня'} — ${day} грудня, 00:00</div>
+${bars(v,Math.max(...v)*1.08)}${monthly?labels:'<div class="labels">'+v.map((_,i)=>'<span style="flex:1;text-align:center">'+(i+1)+'</span>').join('')+'</div>'}
+<div class="pad" aria-live="polite"><header><button aria-label="Попередній" onclick="picked=Math.max(0,picked-1);graphs()">←</button><h2>${monthly?['Вересень','Жовтень','Листопад','Грудень'][picked]:picked+1+' грудня'}</h2><button aria-label="Наступний" onclick="picked=Math.min(${v.length-1},picked+1);graphs()">→</button></header>
+<h2>${est&&!monthly?'≈ ':''}${fmt(v[picked])} ${units}</h2><p>${explanation}</p><small>${est?(monthly?'Неповний місяць':'Оцінка витрати'):'За показами лічильника'}</small></div>
+<button class="wide" onclick="historyList()">Відкрити історію →</button></section>${nav(1)}`}
+
+function digits(){return '<div class="digits">'+[...'00831'].map(n=>'<i>'+n+'</i>').join('')+'</div>'}
+function camera(){if(day===15){historyList();return}go('task');$('task').innerHTML=`<div class="camera"><header><button onclick="go('home')">← Назад</button>Демо камери</header><div class="meter"><p>П’ять чорних цифр у рамці</p><div class="frame">${digits()}</div><p>${'<i class="led"></i>'.repeat(3)}</p><p>3 збіги · 00831</p></div><button class="action" onclick="review(false)">Перевірити показ →</button><button class="wide" onclick="review(true)">Ввести вручну</button></div>`}
+function review(manual){if(day===15){historyList();return}go('task');$('task').innerHTML=`<section><header><button onclick="camera()">←</button><h2>${manual?'Новий замір':'Перевір показ'}</h2></header><div class="gap">${manual?'':digits()}</div><div class="gap"><label>15 грудня · 00:00<input id="val" inputmode="decimal" aria-label="Показ" value="${manual?'':'00831'}" oninput="diff()"></label></div><p class="gap">Попередній показ　00824</p><div class="pad gap" id="delta"></div><p class="mut gap">Деморежим · дані не потраплять до твоєї історії.</p></section><div style="padding:20px"><button class="action" id="save" onclick="saveDemo()">Зберегти в демо</button><button class="wide" onclick="camera()">Перезняти</button></div>`;diff();if(manual)$('val').focus()}
+function diff(){let s=$('val').value.replace(',','.'),n=Number(s);let valid=/^\d{1,5}(\.\d{1,3})?$/.test(s);$('save').disabled=!valid;$('save').style.opacity=valid?1:.4;$('delta').innerHTML=!valid?'Введи показ у м³':n<824?'<b class="warn">На '+fmt(824-n)+' м³ менше</b><br>Звір цифри. Попередня оцінка за останню добу +6 м³.':'Зміна за добу　<b>+'+fmt(n-824)+' м³</b>'}
+function saveDemo(){current=Number($('val').value.replace(',','.'));prior=824;day=15;data[13]=current<824?6:current-824;months[3]=102+data[13];notice=current<824?'Попередня оцінка +6 м³ · з поправкою':'Збережено у демо';overview();graphs();$('task').innerHTML='<section><h1>Замір у демо</h1><p class="gap">15 грудня · '+fmt(current)+' м³</p><p class="gap">Графік оновлено. Щоб спробувати інший показ, поверни початкові дані.</p><button class="action gap" onclick="location.reload()">Скинути демо</button></section>'+nav(-1);go('home')}
+function historyList(){go('task');let dates=[1,2,5,6,10,11,12,13,14];if(day===15)dates.push(15)
+$('task').innerHTML='<section><header><h1>Історія</h1><button onclick="day===15?location.reload():camera()">'+(day===15?"Скинути":"Сканувати")+'</button></header><p class="mut gap">Грудень · заміри о 00:00</p>'+dates.reverse().map(d=>'<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line)">'+d+' грудня <b>'+fmt(d===15?current:722+data.slice(0,d-1).reduce((a,b)=>a+b,0))+' м³</b></div>').join('')+'<button class="wide" onclick="location.reload()">Скинути демо</button></section>'+nav(2)}
+overview();graphs();camera();go('home')
+</script></html>
