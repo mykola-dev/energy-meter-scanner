@@ -47,7 +47,7 @@ fun MeterPhoto(model: Any?, sample: Double?, modifier: Modifier, compact: Boolea
                 if (loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth=2.dp)
                 if (error) {
                     if (compact) Icon(Icons.Outlined.Refresh, tr("Фото не завантажилося","Photo unavailable"))
-                    else TextButton({ loading=true; error=false; attempt++ }) {
+                    else MeterTextButton({ loading=true; error=false; attempt++ }) {
                         Icon(Icons.Outlined.Refresh, null)
                         Text(tr(" Повторити завантаження"," Retry photo"))
                     }
@@ -95,7 +95,8 @@ fun PhotoViewer(model: Any?, sample: Double?, close: () -> Unit) {
                 scaleX=scale; scaleY=scale
                 translationX=offset.x; translationY=offset.y
             })
-            IconButton(close,Modifier.align(Alignment.TopEnd).systemBarsPadding()) {
+            IconButton(close,Modifier.align(Alignment.TopEnd).systemBarsPadding().padding(12.dp).size(48.dp),
+                shape=MaterialTheme.shapes.small, colors=IconButtonDefaults.iconButtonColors(containerColor=Color.White.copy(alpha=.15f))) {
                 Icon(Icons.Outlined.Close,tr("Закрити","Close"),tint=Color.White)
             }
             if (sample!=null) Text(tr("ДЕМО · ілюстрація","DEMO · illustration"),

@@ -3,9 +3,13 @@ package ds.meterscanner.ui.main
 import androidx.activity.compose.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -21,6 +25,7 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ds.meterscanner.BuildConfig
+import ds.meterscanner.R
 import ds.meterscanner.db.model.Snapshot
 import ds.meterscanner.domain.analytics.*
 import ds.meterscanner.domain.analytics.Range
@@ -41,10 +46,19 @@ private fun Form(content:@Composable ColumnScope.()->Unit) {
 
 @Composable
 private fun Field(label:String,value:String,type:KeyboardType=KeyboardType.Text,
-                  hidden:Boolean=false,change:(String)->Unit) {
-    OutlinedTextField(value,change,Modifier.fillMaxWidth(),label={Text(label)},singleLine=true,
-        shape=MaterialTheme.shapes.medium,keyboardOptions=KeyboardOptions(keyboardType=type),
-        visualTransformation=if(hidden) PasswordVisualTransformation() else VisualTransformation.None)
+                  hidden:Boolean=false,icon:Int?=null,change:(String)->Unit) {
+    Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        Text(label,style=MaterialTheme.typography.labelLarge,color=subtle)
+        OutlinedTextField(value,change,Modifier.fillMaxWidth().semantics { contentDescription=label },singleLine=true,
+            leadingIcon=icon?.let { { Glyph(it,size=20) } },
+            colors=OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor=MaterialTheme.colorScheme.outlineVariant,
+                unfocusedContainerColor=MaterialTheme.colorScheme.surface,
+                focusedContainerColor=MaterialTheme.colorScheme.surface,
+                unfocusedLeadingIconColor=subtle,focusedLeadingIconColor=accent),
+            shape=MaterialTheme.shapes.medium,keyboardOptions=KeyboardOptions(keyboardType=type),
+            visualTransformation=if(hidden) PasswordVisualTransformation() else VisualTransformation.None)
+    }
 }
 
 @Composable
@@ -71,7 +85,10 @@ fun Login(vm:MainViewModel) {
             Spacer(Modifier.height(18.dp))
             Surface(shape=MaterialTheme.shapes.large,color=MeterPalette.panel,contentColor=Color.White) {
                 Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                    Text(tr("Лічильник","Meter Scanner"),style=MaterialTheme.typography.headlineLarge)
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                        Glyph(R.drawable.journal_scan,size=30)
+                        Text(tr("Лічильник","Meter Scanner"),style=MaterialTheme.typography.headlineLarge)
+                    }
                     InstrumentScale()
                     Text(tr("Увійди, щоб відкрити свої заміри й фото.","Sign in to access your readings and photos."),color=MeterPalette.mutedOnPanel)
                 }
@@ -82,8 +99,8 @@ fun Login(vm:MainViewModel) {
             if(error) Text(tr("Перевір пошту, пароль і мережу","Check your email, password and connection"),color=MaterialTheme.colorScheme.error)
             if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             Primary(tr("Увійти","Sign in"),!busy) {submit(false)}
-            TextButton({submit(true)},Modifier.fillMaxWidth(),enabled=!busy) { Text(tr("Створити акаунт","Create account")) }
-            TextButton({ busy=true; scope.launch { try { vm.openDemo() } finally { busy=false } } },Modifier.fillMaxWidth(),enabled=!busy) {Text(tr("Демо · 11 років прикладів","Demo · 11 years of samples"))}
+            MeterTextButton({submit(true)},Modifier.fillMaxWidth(),enabled=!busy) { Text(tr("Створити акаунт","Create account")) }
+            OutlinedButton({ busy=true; scope.launch { try { vm.openDemo() } finally { busy=false } } },Modifier.fillMaxWidth().heightIn(min=48.dp),shape=MaterialTheme.shapes.medium,enabled=!busy) {Glyph(R.drawable.journal_bars,size=18);Spacer(Modifier.width(8.dp));Text(tr("Відкрити демо","Explore demo"))}
         }
     }
 }
@@ -131,26 +148,33 @@ fun Entry(vm: MainViewModel,s:Session,log:Log,original:Snapshot?,initial:String,
     }
     BackHandler { back() }
     if(discard) AlertDialog({discard=false},title={Text(tr("Відкинути зміни?","Discard changes?"))},
-        confirmButton={TextButton(close){Text(tr("Відкинути","Discard"))}},
-        dismissButton={TextButton({discard=false}){Text(tr("Назад","Back"))}})
+        confirmButton={MeterTextButton(close){Text(tr("Відкинути","Discard"))}},
+        dismissButton={MeterTextButton({discard=false}){Text(tr("Назад","Back"))}})
     if(zoom) PhotoViewer(image,sample) { zoom=false }
     Form {
         Heading(if(original==null) tr("Новий замір","New reading") else tr("Показ лічильника","Reading"),::back)
         if (image!=null || sample!=null) {
-            MeterPhoto(image, sample, Modifier.fillMaxWidth().aspectRatio(MeterLayout.photoAspect).clickable { zoom=true })
+            MeterPhoto(image, sample, Modifier.fillMaxWidth().aspectRatio(MeterLayout.photoAspect).clip(MaterialTheme.shapes.medium).clickable { zoom=true })
             Text(if (sample!=null) tr("Ілюстрація · демозамір","Illustration · sample reading")
                 else tr("Торкнися фото для збільшення","Tap photo to enlarge"), color=subtle,
                 style=MaterialTheme.typography.bodySmall)
         } else if (original!=null) Text(tr("Знімок не збережено","No photo saved"),color=subtle)
-        Field(tr("Показ","Reading")+" · $unit",value,KeyboardType.Decimal) {value=it}
-        TextButton({
+        Field(tr("Показ","Reading")+" · $unit",value,KeyboardType.Decimal,icon=R.drawable.journal_meter) {value=it}
+        MeterTextButton({
             activity.pickDateTime(stamp,zone) { stamp=it }
-        }) { Icon(Icons.Outlined.DateRange,null);Text("  "+stamp.label(zone)) }
+        },Modifier.heightIn(min=MeterLayout.touch),contentPadding=MeterLayout.actionPadding) {
+            Icon(Icons.Outlined.DateRange,null,Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stamp.label(zone))
+        }
         if(duplicate) Text(tr("У цей час уже є замір","Duplicate timestamp"),color=MaterialTheme.colorScheme.error)
         if(stamp>System.currentTimeMillis()) Text(tr("Майбутня дата","Future date"),color=MaterialTheme.colorScheme.error)
         if(previous!=null && parsed!=null) {
             val diff=parsed-previous.value
-            Text(tr("Попередній","Previous")+" · ${previous.value.fmt()}   (${diff.signed()} $unit)",color=accent)
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text(tr("Попередній","Previous")+" · "+previous.value.fmt(unit),color=subtle,style=MaterialTheme.typography.bodyMedium)
+                Text("(${diff.signed(unit)} $unit)",color=accent,style=MaterialTheme.typography.labelLarge)
+            }
             if(diff<0) {
                 Text(if(-diff>=vm.prefs.correctionThreshold) tr("Великий спад · звір цифри","Large decrease · check digits")
                     else tr("Показ зменшився","Reading decreased"),color=MaterialTheme.colorScheme.error)
@@ -158,17 +182,17 @@ fun Entry(vm: MainViewModel,s:Session,log:Log,original:Snapshot?,initial:String,
                     val estimate=key(ready,parsed) {
                         produceState<Point?>(null) {
                             this.value=withContext(Dispatchers.Default) {
-                                val input=ready!!.others+Reading("",ready.time,parsed)
+                                val input=ready.others+Reading("",ready.time,parsed)
                                 prepare(input,true,System.currentTimeMillis()).find { it.reading.id=="" }
                             }
                         }.value
                     }
-                    Text(tr("Оцінка витрати","Usage estimate")+" · "+(estimate?.delta?.fmt() ?: "—")+" $unit")
+                    Text(tr("Оцінка витрати","Usage estimate")+" · "+(estimate?.delta?.fmt(unit) ?: "—")+" $unit")
                 }
             }
         }
-        Field(tr("Надворі · °C","Outside · °C"),outside,KeyboardType.Text) {outside=it}
-        Field(tr("Котел · °C","Boiler · °C"),boiler,KeyboardType.Text) {boiler=it}
+        Field(tr("Надворі · °C","Outside · °C"),outside,KeyboardType.Text,icon=R.drawable.journal_temp) {outside=it}
+        Field(tr("Котел · °C","Boiler · °C"),boiler,KeyboardType.Text,icon=R.drawable.journal_temp) {boiler=it}
         if(changed) Text(tr("Запис змінився. Відкрий його знову.","Reading changed. Reopen it."),color=MaterialTheme.colorScheme.error)
         if(waiting) Text(tr("Очікує синхронізації","Waiting for sync"))
         if(error) Text(tr("Не вдалося зберегти","Save failed"))
@@ -182,15 +206,17 @@ fun Entry(vm: MainViewModel,s:Session,log:Log,original:Snapshot?,initial:String,
                 } catch(e:Exception) {error=true;busy=false}
             }
         }
-        if(original==null) TextButton(scan,Modifier.fillMaxWidth(),enabled=!busy) { Text(tr("Перезняти","Scan again")) }
+        if(original==null) MeterTextButton(scan,Modifier.fillMaxWidth(),enabled=!busy) { Glyph(R.drawable.journal_scan,size=18);Spacer(Modifier.width(8.dp));Text(tr("Сканувати й зберегти","Scan and save")) }
     }
 }
 
 @Composable
 private fun Toggle(label:String,value:Boolean,change:(Boolean)->Unit) {
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
+        .toggleable(value,role=Role.Checkbox,onValueChange=change).heightIn(min=52.dp)
+        .padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
         Text(label,Modifier.weight(1f))
-        Switch(value,change)
+        Checkbox(value,null)
     }
 }
 
@@ -211,34 +237,35 @@ fun Settings(vm:MainViewModel,s:Session,log:Log,unit:String,changeUnit:(String)-
     }
     Form {
         Heading(tr("Налаштування","Settings"),back)
-        Text(s.email,color=subtle)
+        if(!s.demo) Text(s.email,color=subtle)
         for(op in log.pending) {
             Text((op.after ?: op.before)!!.date+" · "+(op.error ?: tr("У черзі","Queued")))
             if(op.error!=null) Row {
-                TextButton({vm.queue(s).schedule(op.key,true)}) {Text(tr("Повторити","Retry"))}
-                if(op.error=="conflict") TextButton({scope.launch(Dispatchers.IO){vm.queue(s).remove(op.key)}}) {
+                MeterTextButton({vm.queue(s).schedule(op.key,true)}) {Text(tr("Повторити","Retry"))}
+                if(op.error=="conflict") MeterTextButton({scope.launch(Dispatchers.IO){vm.queue(s).remove(op.key)}}) {
                     Text(tr("Лишити серверну версію","Keep server version"))
                 }
             }
         }
-        Text(tr("Облік","Meter"),style=MaterialTheme.typography.titleMedium)
+        SectionLabel(R.drawable.journal_meter,tr("Облік","Meter"))
         val units=listOf(tr("од.","units"),"м³",tr("кВт·год","kWh"))
         Segments(units,units.indexOf(unit)) { changeUnit(units[it]) }
         number(tr("Поріг попередження","Warning threshold"),prefs.correctionThreshold,0..Int.MAX_VALUE){prefs.correctionThreshold=it}
         Text(tr("Поправка діє на всі спади незалежно від порога.","Correction applies to all decreases regardless of threshold."),color=subtle)
         HorizontalDivider()
-        Text(tr("Камера","Camera"),style=MaterialTheme.typography.titleMedium)
+        SectionLabel(R.drawable.journal_scan,tr("Камера","Camera"))
+        Text(tr("Після збігу кадрів показ збережеться автоматично.","Matching frames save the reading automatically."),color=subtle,style=MaterialTheme.typography.bodyMedium)
         number(tr("Збігів поспіль","Matching frames"),prefs.scanVotes,1..100){prefs.scanVotes=it}
         number(tr("Впевненість · %","Confidence · %"),prefs.minConfidence,0..100){prefs.minConfidence=it}
         Toggle(tr("Зберігати фото","Save images"),photos){photos=it;prefs.saveImages=it}
         if(photos) number("JPEG · %",prefs.jpegQuality,0..100){prefs.jpegQuality=it}
         HorizontalDivider()
-        Text(tr("Температура","Temperature"),style=MaterialTheme.typography.titleMedium)
+        SectionLabel(R.drawable.journal_temp,tr("Температура","Temperature"))
         number(tr("Котел · °C","Boiler · °C"),prefs.boilerTemp,-273..1000){prefs.boilerTemp=it}
         Toggle(tr("Погода","Weather"),weather){weather=it;prefs.saveTemperature=it}
         if(weather) Field(tr("Місто","City"),city){city=it;if(it.isNotBlank()) prefs.city=it.trim()}
-        Text("v${BuildConfig.VERSION_NAME}")
-        TextButton({vm.logout(s)}) {Text(tr("Вийти","Sign out"))}
+        Text("v${BuildConfig.VERSION_NAME}",color=subtle,style=MaterialTheme.typography.bodySmall)
+        MeterTextButton({vm.logout(s)},contentPadding=MeterLayout.actionPadding) {Text(if(s.demo) tr("Вийти з демо","Exit demo") else tr("Вийти","Sign out"))}
     }
 }
 
@@ -274,8 +301,8 @@ fun History(vm:MainViewModel,s:Session,log:Log,points:List<Point>,zone:ZoneId,un
     if(confirm) AlertDialog({confirm=false},
         title={ Text(tr("Видалити заміри","Delete readings")+" (${selected.size})?") },
         text={Text(tr("Витрату буде перераховано.","Usage will be recalculated."))},
-        dismissButton={TextButton({confirm=false}){Text(tr("Скасувати","Cancel"))}},
-        confirmButton={TextButton({
+        dismissButton={MeterTextButton({confirm=false}){Text(tr("Скасувати","Cancel"))}},
+        confirmButton={MeterTextButton({
             confirm=false;busy=true
             val targets=rows.filter { it.id in selected }
             scope.launch {
@@ -285,13 +312,13 @@ fun History(vm:MainViewModel,s:Session,log:Log,points:List<Point>,zone:ZoneId,un
             }
         }){Text(tr("Видалити","Delete"))}})
     Column {
-        Heading(if(selected.isEmpty()) tr("Історія","History")+" · ${rows.size}" else "${selected.size}") {
+        Heading(if(selected.isEmpty()) tr("Історія","History")+" · ${rows.size}" else tr("Обрано","Selected")+" · ${selected.size}",wideActions=true) {
             if(selected.isEmpty()) {
-                IconButton(scan){Icon(androidx.compose.ui.res.painterResource(ds.meterscanner.R.drawable.ic_photo_camera),tr("Сканувати","Scan"))}
-                IconButton({edit(null)}){Icon(Icons.Outlined.Add,tr("Додати","Add"))}
+                IconButton(scan,shape=MaterialTheme.shapes.small){Glyph(R.drawable.journal_scan,tr("Сканувати","Scan"))}
+                IconButton({edit(null)},shape=MaterialTheme.shapes.small){Icon(Icons.Outlined.Add,tr("Додати","Add"))}
             } else {
-                IconButton({selected=emptySet()}){Icon(Icons.Outlined.Close,tr("Скасувати","Cancel"))}
-                IconButton({confirm=true},enabled=!busy && log.pending.none { it.key in selected }) {
+                IconButton({selected=emptySet()},shape=MaterialTheme.shapes.small){Icon(Icons.Outlined.Close,tr("Скасувати","Cancel"))}
+                IconButton({confirm=true},shape=MaterialTheme.shapes.small,enabled=!busy && log.pending.none { it.key in selected }) {
                     Icon(Icons.Outlined.Delete,tr("Видалити","Delete"))
                 }
             }
@@ -308,10 +335,10 @@ fun History(vm:MainViewModel,s:Session,log:Log,points:List<Point>,zone:ZoneId,un
                 val id=row.id!!
                 val p=map[id]
                 fun toggle(){ selected=if(id in selected) selected-id else selected+id }
-                Row(Modifier.fillMaxWidth().combinedClickable(onLongClick={toggle()},onClick={
+                Row(Modifier.fillMaxWidth().background(if(id in selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent).combinedClickable(onLongClick={toggle()},onClick={
                     if(selected.isEmpty()) edit(row) else toggle()
-                }).padding(horizontal=12.dp,vertical=14.dp),verticalAlignment=Alignment.CenterVertically) {
-                    if(selected.isNotEmpty()) Checkbox(id in selected,{toggle()})
+                }).padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    if(selected.isNotEmpty()) Checkbox(id in selected,null,Modifier.padding(end=12.dp))
                     else {
                         val sample = row.takeIf { s.demo && id.startsWith("demo") }?.value
                         MeterPhoto(vm.photo(s,log,row),sample,Modifier.width(MeterLayout.photoWidth)
@@ -319,16 +346,16 @@ fun History(vm:MainViewModel,s:Session,log:Log,points:List<Point>,zone:ZoneId,un
                         Spacer(Modifier.width(MeterLayout.compact))
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(row.value.fmt()+" $unit",style=MaterialTheme.typography.titleMedium)
-                        Text(row.timestamp.label(zone),color=subtle,fontSize=13.sp)
+                        Text(row.value.fmt(unit)+" $unit",style=MaterialTheme.typography.titleMedium)
+                        Text(row.timestamp.label(zone,"dd.MM.yy · HH:mm"),color=subtle,fontSize=12.sp)
                     }
                     Column(horizontalAlignment=Alignment.End) {
-                        Text(p?.raw?.signed() ?: "—",color=if((p?.raw ?: 0.0)<0) MaterialTheme.colorScheme.tertiary else accent,fontWeight=FontWeight.SemiBold)
-                        if(p?.corrected==true) Text("≈ "+(p.delta?.fmt() ?: "—"))
-                        row.outsideTemp?.let { Text("$it °C",fontSize=13.sp) }
+                        Text(p?.raw?.signed(unit) ?: "—",color=if((p?.raw ?: 0.0)<0) MaterialTheme.colorScheme.tertiary else accent,fontWeight=FontWeight.SemiBold)
+                        if(p?.corrected==true) Text("≈ "+(p.delta?.fmt(unit) ?: "—"))
+                        row.outsideTemp?.let { Text("$it °C",fontSize=12.sp,color=subtle) }
                     }
                 }
-                HorizontalDivider(Modifier.padding(horizontal=12.dp))
+                HorizontalDivider(Modifier.padding(horizontal=16.dp))
             }
         }
         }

@@ -57,8 +57,10 @@ class ScannerActivity : BaseActivity<ActivityScannerBinding>(ActivityScannerBind
     override fun bindView() = with(binding) {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
+        androidx.core.view.WindowCompat.getInsetsController(window,root).isAppearanceLightStatusBars=false
+        val bottomPadding=controls.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(controls) { v, insets ->
-            v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
+            v.updatePadding(bottom = bottomPadding + insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
             insets
         }
 

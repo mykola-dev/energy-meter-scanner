@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="uk"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лічильник · Деталі періоду</title>
+<style>
+/* Open Design / Wise — tokens.css and components.html button states */
+:root {
+  --bg: #ffffff;
+  --surface: #e8ebe6;
+  --surface-warm: var(--surface);
+  --fg: #0e0f0c;
+  --fg-2: var(--fg);
+  --muted: #868685;
+  --meta: var(--muted);
+  --border: rgba(14, 15, 12, 0.12);
+  --border-soft: var(--border);
+  --accent: #9fe870;
+  --accent-on: #163300;
+  --accent-hover: #cdffad;
+  --accent-active: color-mix(in oklab, var(--accent), black 12%);
+  --success: #054d28;
+  --warn: #ffd11a;
+  --danger: #d03238;
+  --font-display: "Wise Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-body: Inter, Helvetica, Arial, ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 18px;
+  --text-lg: 22px;
+  --text-xl: 26px;
+  --text-2xl: 40px;
+  --text-3xl: 64px;
+  --text-4xl: 96px;
+  --leading-body: 1.44;
+  --leading-tight: 0.85;
+  --tracking-display: normal;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --section-y-desktop: 80px;
+  --section-y-tablet: 48px;
+  --section-y-phone: 32px;
+  --radius-sm: 16px;
+  --radius-md: 30px;
+  --radius-lg: 40px;
+  --radius-pill: 9999px;
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 0 0 1px var(--border), 0 2px 8px rgba(14, 15, 12, 0.04);
+  --focus-ring: 0 0 0 3px color-mix(in oklab, var(--accent), transparent 60%);
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --container-max: 1280px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 16px;
+  --container-gutter-phone: 12px;
+}
+.btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 12px 22px;
+        border-radius: var(--radius-pill);
+        font-family: var(--font-body);
+        font-size: var(--text-lg);
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        border: none;
+        font-feature-settings: "calt" 1;
+        letter-spacing: -0.006em;
+        transition: background-color var(--motion-fast) var(--ease-standard),
+                    transform var(--motion-fast) var(--ease-standard);
+        text-decoration: none;
+      }
+      .btn:hover { transform: scale(1.05); }
+      .btn:active { transform: scale(0.95); }
+      .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--accent-on);
+      }
+      .btn-primary:hover { background: var(--accent-hover); }
+      .btn-primary:active { background: var(--accent-active); }
+      .btn-secondary {
+        background: rgba(22, 51, 0, 0.08);
+        color: var(--fg);
+      }
+      .btn-secondary:hover { background: rgba(22, 51, 0, 0.14); }
+/* Meter journal · phone layout */
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);font:var(--text-sm)/1.4 system-ui;color:var(--fg);font-variant-numeric:tabular-nums}
+main{max-width:420px;margin:24px auto;padding:0 var(--space-4)}
+article{background:var(--bg);padding:var(--space-3);border-radius:24px}
+header,section,summary,.row{display:flex;align-items:center;gap:8px}
+header,section,p{padding:0 8px}
+h1{font-size:var(--text-base);margin-right:auto}
+.btn{width:48px;height:48px;padding:0;justify-content:center}
+section{justify-content:space-between}
+strong{font-size:28px;letter-spacing:-.04em}
+p{margin:4px 0 16px;color:color-mix(in srgb,var(--fg) 70%,white)}
+details{border-radius:var(--radius-sm);background:color-mix(in srgb,var(--surface) 55%,white)}
+details+details{margin-top:8px}
+summary,.row{min-height:52px;padding:12px;cursor:pointer;border-radius:var(--radius-sm)}
+summary{font-weight:600;list-style:none}
+summary:after{content:"⌄";margin-left:auto;font-size:20px;line-height:1}
+details[open] summary:after{transform:rotate(180deg)}
+summary:active,.row:active{background:var(--accent-hover)}
+.row{justify-content:space-between;border-top:1px solid var(--border);border-radius:0}
+time{font-size:13px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+</style>
+<main>
+<article>
+<header><h1>Жовтень 2026</h1><button class="btn btn-secondary" aria-label="Назад">‹</button><button class="btn btn-secondary" aria-label="Далі">›</button></header>
+<section>За місяць</section>
+<section><strong>≈ 201,649 м³</strong><span>3 °C</span></section>
+<p>У середньому 6,50 м³/добу</p>
+<details open><summary><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 5v5h5M12 7v5l3 2"/></svg>Вихідні заміри · 3</summary>
+<div class="row"><time>30 вер. · 18:40</time><b>21 302 м³　›</b></div>
+<div class="row"><time>15 жовт. · 09:45</time><b>21 398 м³　›</b></div>
+<div class="row"><time>01 лист. · 07:50</time><b>21 506 м³　›</b></div>
+</details>
+<details><summary><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M4 15h16M13 10v10"/></svg>Розрахунок · 2</summary>
+<div class="row">01 – 15 жовт.<b>≈ 94,61 м³</b></div>
+<div class="row">15 жовт. – 01 лист.<b>≈ 107,039 м³</b></div>
+</details>
+</article>
+</main></html>

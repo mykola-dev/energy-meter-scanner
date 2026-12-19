@@ -3,7 +3,7 @@
     <string name="error_unknown">Unknown Error</string>
     <string name="model_loading">Loading recognizer…</string>
     <string name="model_error">Recognizer failed to start: %s</string>
-    <string name="aim_at_digits">Fit the black digits into the frame</string>
+    <string name="aim_at_digits">Frame the five black digits. The reading saves automatically.</string>
     <string name="torch">Torch</string>
     <string name="manual">Manual</string>
 </resources>

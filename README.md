@@ -11,11 +11,11 @@ Use the Gradle wrapper, Android SDK specified in app/build.gradle.kts, JDK 17 an
 .\gradlew.bat :app:assembleRelease
 ```
 
-For a local walkthrough, tap **Demo** on the sign-in screen in either debug or release. Its sample readings exist only in memory. Demo scans with photos are temporary and separate from account data. Production sign-in uses Firebase. The app reads users/{uid}/snapshots, retains old image URLs and uses images/{uid}/{key} for new uploads. Confirmed changes are queued as private per-record files in noBackupFilesDir and retried with WorkManager. Keep the application installed until outstanding changes have synced.
+For a local walkthrough, tap **Demo** on the sign-in screen in either debug or release. Its sample readings exist only in memory. Demo scans with photos are temporary and separate from account data. Production sign-in uses Firebase. The app reads users/{uid}/snapshots, retains old image URLs and uses images/{uid}/{key} for new uploads. Scans save automatically after matching frames. A repeat of the same value within 30 seconds is skipped when already in the journal. Use Manual for an editable draft or open History to correct a saved scan. Changes are queued as private per-record files in noBackupFilesDir and retried with WorkManager. Keep the application installed until outstanding changes have synced.
 
 ## Charts
 
-Switch between individual readings, days, Monday-based weeks, months and calendar years. Select a period, zoom or scrub the chart, then inspect its source readings. The overview covers the season starting September 1. With correction enabled a decrease is estimated using adjacent rates when possible. Unsupported intervals stay unknown. Calendar allocation stops at the last reading. See [calculation rules](docs/rethink/03-engine.md) and [irregular samples](docs/rethink/07-intervals.md).
+Consumption bars show volumes for individual intervals, days, Monday-based weeks, months, September–August seasons or calendar years. The chart header totals the selected range. The selected bar shows its own total and a separate average per 24 hours of covered time. Meter readings shows the actual digits, with a separate adjusted series when correction is enabled. Select a period, zoom or scrub the chart, then inspect its source readings. The overview covers the season starting September 1. With correction enabled a decrease is estimated using adjacent rates when possible. Unsupported intervals stay unknown. Calendar allocation stops at the last reading. See [calculation rules](docs/rethink/03-engine.md) and [irregular samples](docs/rethink/07-intervals.md).
 
 ## Tests
 

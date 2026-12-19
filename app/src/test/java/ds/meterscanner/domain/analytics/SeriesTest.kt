@@ -23,6 +23,21 @@ class SeriesTest {
         assertNull(series(100,105,104,108,days=listOf(0,1,33,34))[2].delta)
     }
 
+    @Test fun onlyPeriodsWithoutReadingsAreHatched() {
+        val start=LocalDate.of(2026,1,15).millis(zone)
+        val p=series(100,115,132,145,155,170,days=listOf(0,14,32,44,110,125),start=start)
+        val months=buckets(p,Step.MONTH,zone)
+        assertTrue(months.all { it.split })
+        assertEquals(listOf(2,2,0,0,2),months.map { it.sampleCount })
+        assertEquals(listOf(false,false,true,true,false),months.map { it.interpolatedOnly })
+        months.forEach { assertEquals(it.amount!!,it.parts.sumOf { part -> part.amount },1e-8) }
+        val corrected=buckets(series(100,110,10,20),Step.MONTH,zone).single()
+        assertTrue(corrected.corrected)
+        assertFalse(corrected.interpolatedOnly)
+        val days=buckets(series(10,20,days=listOf(0,2),start=base+day/2),Step.DAY,zone)
+        assertEquals(listOf(false,true,false),days.map { it.interpolatedOnly })
+    }
+
     @Test fun missingDays() {
         val points = series(1000,1030,days=listOf(0,3),start=base+day/2)
         assertEquals(listOf(5.0,10.0,10.0,5.0),buckets(points,Step.DAY,zone).map { it.amount })
@@ -90,5 +105,55 @@ class SeriesTest {
         assertNull(p[3].delta)
         val raw = prepare(p.map { it.reading },false,base + 3*day)
         assertEquals(-10.0,raw.last().delta!!,1e-8)
+    }
+
+    @Test fun retiredRateShowsTotalsAndMeterShowsActualDigits() {
+        val p = series(1000,1010,910,924)
+        val row = buckets(p,Step.READING,zone)[2]
+        assertEquals(ChartMetric.CONSUMPTION,ChartMetric.restored(1))
+        assertEquals(12.0,ChartMetric.restored(1).value(row)!!,1e-8)
+        assertEquals(910.0,ChartMetric.restored(2).value(row)!!,1e-8)
+        assertEquals(1022.0,row.closing!!,1e-8)
+    }
+
+    @Test fun mayDisplaysVolumeAndKeepsRateSeparate() {
+        val may = LocalDate.of(2026,5,1).millis(zone)
+        val p = series(1000,1063,1198,1279,days=listOf(0,7,22,31),start=may)
+        val month = buckets(p,Step.MONTH,zone).single()
+        assertFalse(month.incomplete)
+        assertEquals(279.0,ChartMetric.restored(1).value(month)!!,1e-8)
+        assertEquals(9.0,month.daily!!,1e-8)
+        val weeks = buckets(p,Step.WEEK,zone)
+        assertEquals(63.0,weeks[1].amount!!,1e-8)
+        assertEquals(month.amount!!,weeks.sumOf { it.amount!! },1e-8)
+        assertEquals(month.amount!!,buckets(p,Step.DAY,zone).sumOf { it.amount!! },1e-8)
+        val cut = buckets(p,Step.MONTH,zone,may,may+10*day).single()
+        assertTrue(cut.incomplete)
+        assertEquals(90.0,cut.amount!!,1e-8)
+    }
+
+    @Test fun longGapIsMarkedWithoutProjectingBeyondTheLastReading() {
+        val may = LocalDate.of(2026,5,1).millis(zone)
+        val points = series(500,530,750,days=listOf(0,9,229),start=may)
+        val months = buckets(points,Step.MONTH,zone)
+        assertEquals(220*day,months.first().longestSplitMs)
+        assertTrue(months.first().split)
+        assertEquals(52.0,months.first().amount!!,1e-8)
+        assertEquals(250.0,months.sumOf { it.amount!! },1e-8)
+        assertTrue(months.last().incomplete)
+        assertTrue(months.last().start < points.last().reading.time)
+    }
+
+    @Test fun seasonsSplitAtLocalSeptemberBoundary() {
+        val september = LocalDate.of(2025,9,1).millis(zone)
+        val p = series(100,120,150,days=listOf(0,2,5),start=september-day)
+        val seasons = buckets(p,Step.SEASON,zone)
+        assertEquals(2,seasons.size)
+        assertEquals(10.0,seasons.first().amount!!,1e-8)
+        assertEquals(40.0,seasons.last().amount!!,1e-8)
+        assertEquals(september,seasons.first().end)
+        assertEquals(september,seasons.last().start)
+        assertEquals(september,Range.SEASON.start(september+day,zone))
+        assertEquals(seasons.first().start,Range.SEASON.start(september-1,zone))
     }
 }

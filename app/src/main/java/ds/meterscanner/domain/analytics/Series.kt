@@ -3,7 +3,21 @@ package ds.meterscanner.domain.analytics
 import java.time.*
 import java.time.temporal.TemporalAdjusters
 
-enum class Step { READING, DAY, WEEK, MONTH, YEAR }
+enum class Step { READING, DAY, WEEK, MONTH, SEASON, YEAR }
+enum class ChartMetric(val key: Int) {
+    CONSUMPTION(0), METER(2);
+
+    fun value(row: Bucket): Double? = when (this) {
+        CONSUMPTION -> row.amount
+        METER -> row.sources.last().reading.value
+    }
+
+    companion object {
+        // Retire key 1 (daily rate) without reinterpreting existing meter charts.
+        fun restored(key: Int) = if (key == METER.key) METER else CONSUMPTION
+    }
+}
+
 enum class Range { SEASON, YEAR, ALL, CUSTOM }
 
 data class Reading(val id: String, val time: Long, val value: Double, val temperature: Int? = null)
@@ -20,17 +34,25 @@ data class Bucket(
     val temperature: Double?, val sources: List<Point>, val split: Boolean,
     val corrected: Boolean, val provisional: Boolean, val closing: Double?,
     val incomplete: Boolean, val gap: Boolean = false,
-    val cutStart: Boolean = false, val cutEnd: Boolean = false
+    val cutStart: Boolean = false, val cutEnd: Boolean = false,
+    val longestSplitMs: Long = 0,
+    val sampleCount: Int = 1,
+    val parts: List<Allocation> = emptyList()
 ) {
+    val interpolatedOnly get() = sampleCount == 0 && split && amount != null
     val daily get() = amount?.takeIf { covered > 0 }?.times(86_400_000.0 / covered)
 }
 
+data class Allocation(val start:Long, val end:Long, val amount:Double, val estimated:Boolean)
+
 fun Long.local(zone: ZoneId): LocalDateTime = Instant.ofEpochMilli(this).atZone(zone).toLocalDateTime()
 fun LocalDate.millis(zone: ZoneId) = atStartOfDay(zone).toInstant().toEpochMilli()
+private fun LocalDate.seasonStart() = LocalDate.of(if (monthValue < 9) year - 1 else year, 9, 1)
+
 fun Range.start(now: Long, zone: ZoneId): Long {
     val date = Instant.ofEpochMilli(now).atZone(zone)
     return when (this) {
-        Range.SEASON -> LocalDate.of(date.year - if (date.monthValue < 9) 1 else 0, 9, 1).millis(zone)
+        Range.SEASON -> date.toLocalDate().seasonStart().millis(zone)
         Range.YEAR -> date.minusYears(1).toInstant().toEpochMilli()
         else -> Long.MIN_VALUE
     }
@@ -110,13 +132,14 @@ internal class Curve(points: List<Point>, i: Int) {
 private fun LocalDate.floor(step: Step): LocalDate = when (step) {
     Step.WEEK -> with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     Step.MONTH -> withDayOfMonth(1)
+    Step.SEASON -> seasonStart()
     Step.YEAR -> withDayOfYear(1)
     else -> this
 }
 private fun LocalDate.next(step: Step): LocalDate = when (step) {
     Step.WEEK -> plusWeeks(1)
     Step.MONTH -> plusMonths(1)
-    Step.YEAR -> plusYears(1)
+    Step.SEASON, Step.YEAR -> plusYears(1)
     else -> plusDays(1)
 }
 
@@ -149,7 +172,8 @@ fun buckets(points: List<Point>, step: Step, zone: ZoneId, from: Long = Long.MIN
         if (b <= a) continue
         var amount = 0.0
         var covered = 0L
-        var split = false
+        var longestSplitMs = 0L
+        val parts = mutableListOf<Allocation>()
         var corrected = false
         var pending = false
         var closing: Double? = null
@@ -169,25 +193,33 @@ fun buckets(points: List<Point>, step: Step, zone: ZoneId, from: Long = Long.MIN
                     curveIndex = i
                 }
                 val v = curve!!.at(r)
-                amount += v - curve.at(l)
+                val part = v - curve.at(l)
+                amount += part
+                if (step != Step.DAY) parts += Allocation(l,r,part,p.corrected || l>prev.reading.time || r<p.reading.time)
                 covered += r-l
-                split = split || l > prev.reading.time || r < p.reading.time
+                if (l > prev.reading.time || r < p.reading.time) {
+                    longestSplitMs = maxOf(longestSplitMs, p.reading.time - prev.reading.time)
+                }
                 pending = pending || p.provisional
                 if (r == b) closing = prev.adjusted + v
             }
             if (p.reading.time >= b) break
             i++
         }
+        var sampleCount = 0
         var sum = 0.0
         var count = 0
         while (tempIndex < points.size && points[tempIndex].reading.time < minOf(end,until)) {
             val sample = points[tempIndex++].reading
-            if (sample.time >= a) sample.temperature?.let { sum += it; count++ }
+            if (sample.time >= a) {
+                sampleCount++
+                sample.temperature?.let { sum += it; count++ }
+            }
         }
         out += Bucket(start,end,amount.takeIf { covered > 0 },covered,
             if (count == 0) null else sum/count, points.subList(first,last+1),
-            split,corrected,pending,closing,covered < end-start,covered < b-a,
-            points[first].reading.time<a,points[last].reading.time>b)
+            longestSplitMs>0,corrected,pending,closing,covered < end-start,covered < b-a,
+            points[first].reading.time<a,points[last].reading.time>b,longestSplitMs,sampleCount,parts)
     }
     return out
 }

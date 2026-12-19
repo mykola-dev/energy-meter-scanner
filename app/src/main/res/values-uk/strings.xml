@@ -2,7 +2,7 @@
     <string name="app_name">Лічильник</string>
     <string name="manual">Вручну</string>
     <string name="model_loading">Завантаження…</string>
-    <string name="aim_at_digits">Наведи на 5 чорних цифр</string>
+    <string name="aim_at_digits">Наведи на 5 чорних цифр. Замір збережеться автоматично.</string>
     <string name="model_error">Помилка моделі · %1$s</string>
     <string name="torch">Ліхтарик</string>
     <string name="error_unknown">Невідома помилка</string>

@@ -25,7 +25,7 @@
         android:layout_gravity="bottom"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:background="#B3102422"
+        android:background="#F0203916"
         android:padding="16dp">
 
         <TextView
@@ -33,22 +33,29 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="monospace"
+            android:layout_marginEnd="12dp"
+            android:fontFamily="sans-serif-medium"
             android:textColor="@color/white"
-            android:textSize="18sp"
+            android:textSize="15sp"
             tools:text="50620  93%  2/3  4 ms" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
+            app:cornerRadius="0dp"
             android:id="@+id/manualButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minHeight="52dp"
+            android:paddingHorizontal="16dp"
+            app:backgroundTint="@color/colorAccent"
+            android:textColor="#000000"
+            android:textAllCaps="false"
             android:text="@string/manual" />
 
         <ImageButton
             android:id="@+id/torchButton"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="?selectableItemBackgroundBorderless"
+            android:background="?selectableItemBackground"
             android:contentDescription="@string/torch"
             app:tint="@color/white"
             tools:src="@drawable/ic_flash_on" />

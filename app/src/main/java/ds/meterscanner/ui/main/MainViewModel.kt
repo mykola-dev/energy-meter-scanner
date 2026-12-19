@@ -2,6 +2,8 @@ package ds.meterscanner.ui.main
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import ds.meterscanner.ui.scanner.ScanResult
 import ds.meterscanner.BuildConfig
 import ds.meterscanner.auth.Authenticator
 import ds.meterscanner.data.*
@@ -19,6 +21,40 @@ data class Log(val entries: List<Snapshot>, val pending: List<Pending> = emptyLi
                val loading: Boolean = false, val error: Boolean = false)
 
 class MainViewModel(app: Application, val auth: Authenticator, val prefs: Prefs) : AndroidViewModel(app) {
+    enum class Outcome { SAVING, SAVED, DUPLICATE, FAILED }
+    data class Capture(val owner:String, val scan:ScanResult, val outcome:Outcome)
+    private val capture = MutableStateFlow<Capture?>(null)
+    val scanState = capture.asStateFlow()
+    fun acknowledge(result:Capture) { capture.compareAndSet(result,null) }
+
+    // Owned by the ViewModel so a configuration change cannot resubmit a camera result.
+    fun submitScan(s:Session, scan:ScanResult, log:Log) {
+        val job = Capture(s.uid,scan,Outcome.SAVING)
+        if (!capture.compareAndSet(null,job)) return
+        viewModelScope.launch {
+            val outcome = try {
+                saveScan(s, scan, log)
+            } catch (e:CancellationException) { throw e }
+            catch (e:Exception) { Outcome.FAILED }
+            if (outcome != Outcome.FAILED) scan.imagePath?.let { File(it).delete() }
+            capture.value = job.copy(outcome=outcome)
+        }
+    }
+
+    suspend fun saveScan(s:Session, scan:ScanResult, log:Log):Outcome {
+        require(scan.value.matches(Regex("[0-9]{5}")))
+        require(scan.time in 1..System.currentTimeMillis())
+        val value = scan.value.toDouble()
+        if (withContext(Dispatchers.Default) {
+            log.entries.any { it.timestamp == scan.time ||
+                (it.value == value && scan.time-it.timestamp in 0L..30_000L) }
+        }) return Outcome.DUPLICATE
+        if (prefs.saveImages && scan.imagePath == null) return Outcome.FAILED
+        change(s,null,Snapshot(value,boilerTemp=prefs.boilerTemp,timestamp=scan.time),
+            scan.imagePath,weather=true)
+        return Outcome.SAVED
+    }
+
     private val demo = MutableStateFlow(false)
     val session = combine(auth.user,demo) { user, test ->
         if (test) Session("demo","Demo",true)
