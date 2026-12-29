@@ -1,5 +1,17 @@
 import java.util.Properties
 
+// keys live in local.properties (gitignored)
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+// Release signing: CI passes SIGNING_* env vars; locally local.properties can point
+// `signing.file` at a properties file (storeFile, storePassword, keyAlias, keyPassword).
+val signingProps = Properties().apply {
+    localProps.getProperty("signing.file")?.let(::file)?.takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+fun signingValue(env: String, key: String): String? = System.getenv(env) ?: signingProps.getProperty(key)
+
 plugins {
     alias(libs.plugins.compose)
     alias(libs.plugins.android.application)
@@ -17,19 +29,29 @@ android {
         applicationId = "ds.meterscanner.ml"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.0-ml"
+        // CI derives these from the git tag (v2.1.0 -> code 20100, name 2.1.0)
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 3
+        versionName = (findProperty("appVersionName") as String?) ?: "2.0-ml"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // keys live in local.properties (gitignored); without the key weather requests fail and the last known temperature is used
-        val local = Properties().apply {
-            rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+        // without the key weather requests fail and the last known temperature is used
+        val weatherAppId = System.getenv("WEATHER_APPID") ?: localProps.getProperty("weather.appid", "")
+        buildConfigField("String", "WEATHER_APPID", "\"$weatherAppId\"")
+    }
+
+    val releaseStore = signingValue("SIGNING_STORE_FILE", "storeFile")
+    signingConfigs {
+        if (releaseStore != null) create("release") {
+            storeFile = file(releaseStore)
+            storePassword = signingValue("SIGNING_STORE_PASSWORD", "storePassword")
+            keyAlias = signingValue("SIGNING_KEY_ALIAS", "keyAlias")
+            keyPassword = signingValue("SIGNING_KEY_PASSWORD", "keyPassword")
         }
-        buildConfigField("String", "WEATHER_APPID", "\"${local.getProperty("weather.appid", "")}\"")
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

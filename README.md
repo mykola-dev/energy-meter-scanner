@@ -30,3 +30,9 @@ adb reverse --remove tcp:19091
 ```
 
 Only the debug variant permits cleartext to the loopback test server. See the [design and implementation notes](docs/rethink/README.md) for scope and remaining checks.
+
+## Release
+
+Push a tag `vMAJOR.MINOR.PATCH` (for example `git tag v2.1.0 && git push origin v2.1.0`). GitHub Actions runs the unit tests, builds a signed release APK and attaches it to a GitHub Release. The version code is derived from the tag (`v2.1.0` → `20100`).
+
+CI secrets: `GOOGLE_SERVICES_JSON` (base64), `WEATHER_APPID`, `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`. Local release builds are signed when `local.properties` sets `signing.file` to a properties file with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; otherwise the release APK is unsigned.
