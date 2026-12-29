@@ -5,10 +5,11 @@ val localProps = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
-// Release signing: CI passes SIGNING_* env vars; locally local.properties can point
-// `signing.file` at a properties file (storeFile, storePassword, keyAlias, keyPassword).
+// Release signing: CI passes SIGNING_* env vars; locally keystore/signing.properties
+// (gitignored: storeFile relative to it, storePassword, keyAlias, keyPassword).
+val signingFile = rootProject.file("keystore/signing.properties")
 val signingProps = Properties().apply {
-    localProps.getProperty("signing.file")?.let(::file)?.takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    signingFile.takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 fun signingValue(env: String, key: String): String? = System.getenv(env) ?: signingProps.getProperty(key)
 
@@ -42,7 +43,7 @@ android {
     val releaseStore = signingValue("SIGNING_STORE_FILE", "storeFile")
     signingConfigs {
         if (releaseStore != null) create("release") {
-            storeFile = file(releaseStore)
+            storeFile = signingFile.parentFile.resolve(releaseStore)
             storePassword = signingValue("SIGNING_STORE_PASSWORD", "storePassword")
             keyAlias = signingValue("SIGNING_KEY_ALIAS", "keyAlias")
             keyPassword = signingValue("SIGNING_KEY_PASSWORD", "keyPassword")
