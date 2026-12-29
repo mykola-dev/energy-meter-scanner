@@ -1,86 +1,68 @@
 # Energy Meter Scanner
+#### The easy way to collect gas/electric/water/etc meter stats 🔥💧⚡
 
-Point the camera at a gas meter and the reading lands in your journal. No typing. On-device recognition, a full history with photos and charts that tell you where the gas went.
+Powered by a home-made recognizer 🧠: our own neural network, trained on real photos of a real meter and running right on your phone. No third-party OCR SDK, no API keys, no cloud.
+
+**[📦 Download the latest APK](https://github.com/mykola-dev/energy-meter-scanner/releases/latest)** · Android 8+
+
+### The setup that started it all
+| | |
+|---|---|
+| ![Phone on a gooseneck holder above the gas meter](media/IMG_20170127_135724.jpg) | ![The app reading the meter](media/IMG_20170127_140659.jpg) |
+
+A phone on a gooseneck holder, staring at a gas meter since 2017. Those years of photos became the training set for the recognizer.
+
+### Screenshots
 
 | Overview | Charts | History | Rollback correction |
 |---|---|---|---|
 | ![Overview](docs/screenshots/overview.png) | ![Weekly consumption](docs/screenshots/charts-weeks.png) | ![History](docs/screenshots/history.png) | ![Meter rollback correction](docs/screenshots/correction-dark.png) |
 
-**[Download the latest APK](https://github.com/mykola-dev/energy-meter-scanner/releases/latest)** · Android 8+
+### What it does
+- 📷 **Point and forget.** Frame the five black digits and the reading saves itself as soon as a few frames agree. No buttons, no typing.
+- 🗂 **History with photos.** Every scan keeps its picture, so you can always check what the meter really said. Drops, adjusted entries and issues have their own filters, and any reading can be fixed by hand.
+- 📊 **Charts, charts and more charts.** Days, weeks, months, heating seasons (September–August), years or raw intervals. Tap a bar for the total, the daily average, the outside temperature and the readings behind it. Zoom and scrub with the navigator. Drawn by hand, no chart library.
+- ↩️ **Rollback correction.** Old meters sometimes run backwards. The app spots the drop, estimates the real consumption from neighbouring days and draws an adjusted line next to the raw one. What it can't estimate stays honestly marked as unknown.
+- 🌡 **Weather.** Every reading remembers the outside temperature, so you can see which cold snap ate your gas.
+- 📴 **Offline first.** No network? Readings wait on the phone and sync to Firebase later.
+- 🎮 **Demo mode.** Tap **Explore demo** on the sign-in screen and play with sample data, no account needed.
 
-## Features
+The maths behind the numbers: [calculation rules](docs/rethink/03-engine.md) and [irregular samples](docs/rethink/07-intervals.md).
 
-- **Camera scanning.** Frame the five black digits and the reading saves itself once several frames agree. A CRNN model bundled with the app runs on the phone through LiteRT. Nothing is sent to a recognition service. If the same value is scanned again within 30 seconds, it is not saved twice.
-- **History with photos.** Every scan keeps its photo. Filter by drops, adjusted entries or issues and fix any reading by hand.
-- **Charts.** Consumption by day, week, month, heating season (September–August), year or the raw interval between readings. Tap a bar for totals, the daily average, outside temperature and the readings behind it. Zoom and scrub with the navigator below the chart.
-- **Rollback correction.** Some meters occasionally run backwards. With correction on, the app estimates the real consumption across a drop from neighbouring rates and keeps an adjusted series alongside the raw meter values. Intervals it can't estimate stay marked unknown instead of being guessed.
-- **Weather.** Each reading stores the outside temperature, so cold snaps are visible next to the spikes they cause.
-- **Offline first.** Changes are queued on the device and synced to Firebase when the network comes back.
-- **Demo mode.** Tap **Explore demo** on the sign-in screen to try everything on sample data, no account needed.
+### Quick Start
+- Setup your Firebase project: Email authentication, Realtime Database and Storage are required. Register the Android app `ds.meterscanner.ml` and drop its `google-services.json` into `app/`.
+- Optionally put an [OpenWeatherMap](https://openweathermap.org/api) key into `local.properties` as `weather.appid=...`. Without it the last known temperature is reused.
+- Build with JDK 17: `./gradlew assembleDebug`
 
-How the numbers are calculated: [calculation rules](docs/rethink/03-engine.md), [irregular samples](docs/rethink/07-intervals.md).
+That's it! 🎉
 
-## Build
-
-Requirements: JDK 17 and the Android SDK with `platforms;android-37.2`.
-
-1. Create a Firebase project with Email/Password auth, Realtime Database and Storage. Register the Android app `ds.meterscanner.ml` and put its `google-services.json` into `app/`. Restrict data so each user can only access their own records.
-2. Optionally add an [OpenWeatherMap](https://openweathermap.org/api) key to `local.properties`:
-   ```properties
-   weather.appid=your-key
-   ```
-   Without it, the last known temperature is reused.
-3. Build:
-   ```sh
-   ./gradlew assembleDebug testDebugUnitTest
-   ```
-
-Firebase layout: readings in `users/{uid}/snapshots`, photos in `images/{uid}/{key}`.
-
-## Release
-
-Push a version tag:
+### Release 🚀
+Push a version tag and GitHub Actions does the rest: tests, signed APK, GitHub Release.
 
 ```sh
 git tag v2.1.0
 git push origin v2.1.0
 ```
 
-GitHub Actions runs the unit tests, builds a signed APK and publishes it as a GitHub Release. The version code comes from the tag (`v2.1.0` → `20100`).
+The version code comes from the tag (`v2.1.0` → `20100`). CI secrets: `GOOGLE_SERVICES_JSON` (base64), `WEATHER_APPID`, `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`.
 
-CI secrets: `GOOGLE_SERVICES_JSON` (base64), `WEATHER_APPID`, `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`.
+For signed local builds keep the keystore in `keystore/` (gitignored) next to `keystore/signing.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Without it the release APK is built unsigned.
 
-For local signed builds, put the keystore into `keystore/` (gitignored) together with `keystore/signing.properties`:
+### Tests 🧪
+- `SeriesTest` and `HistoryTest` check the consumption maths.
+- `MeterRecognizerTest` makes sure the phone reads digits exactly like the training pipeline does (needs a private test set on the device, see its source).
+- `TransactionTest` is an optional integration test against a local Firebase Database emulator on port 19091.
 
-```properties
-storeFile=release.jks
-storePassword=...
-keyAlias=release
-keyPassword=...
-```
+### Technologies used in this project
+- Kotlin 2.5
+- Jetpack Compose
+- Home-made CRNN + CTC recognizer (PyTorch → LiteRT, see `ml/`)
+- CameraX
+- Firebase (Auth, Realtime Database, Storage)
+- Koin DI
+- Kotlin Coroutines & Flow
+- WorkManager
+- Coil
+- OpenWeatherMap API
 
-Without that file the release APK is built unsigned.
-
-## Tests
-
-- `SeriesTest` and `HistoryTest` cover the consumption maths on synthetic data. `HistoryTest` also checks totals against `ml/data/snapshots.json` when it is present.
-- `MeterRecognizerTest` compares the on-device recognizer with the training pipeline on a private test set pushed to the device (see its source).
-- `TransactionTest` is an optional integration test against a local Firebase Database emulator:
-  ```sh
-  adb reverse tcp:19091 tcp:19091
-  adb shell am instrument -w -e localDb true -e class ds.meterscanner.db.TransactionTest ds.meterscanner.ml.test/androidx.test.runner.AndroidJUnitRunner
-  adb reverse --remove tcp:19091
-  ```
-  Only the debug build allows cleartext traffic to that loopback server.
-
-## Recognition model
-
-`ml/` holds the training pipeline: data export from Firebase, a day-based train/test split, CRNN + CTC training and LiteRT export with a PyTorch parity check. Training data and credentials stay out of git.
-
-## Project notes
-
-Design and implementation notes live in [docs/rethink](docs/rethink/README.md).
-
-## License
-
-[MIT](LICENSE)
+Design notes live in [docs/rethink](docs/rethink/README.md). Licensed under [MIT](LICENSE).
